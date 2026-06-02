@@ -1,0 +1,25 @@
+[build]
+  # Tell Netlify that our frontend lives in the designdesk_app subdirectory
+  base = "designdesk_app"
+  publish = "."
+  command = "node -e \"const fs = require('fs'); let c = fs.readFileSync('../netlify.toml', 'utf8'); c = c.replace(/http:\\/\\/localhost:3000/g, process.env.API_URL || 'http://localhost:3000'); fs.writeFileSync('../netlify.toml', c);\""
+
+
+# Netlify redirects and rewrites for seamless frontend-backend communication
+[[redirects]]
+  from = "/api/*"
+  to = "http://localhost:3000/api/:splat"
+  status = 200
+  force = true
+
+[[redirects]]
+  from = "/static/uploads/*"
+  to = "http://localhost:3000/static/uploads/:splat"
+  status = 200
+  force = true
+
+[[redirects]]
+  from = "/static/avatars/*"
+  to = "http://localhost:3000/static/avatars/:splat"
+  status = 200
+  force = true

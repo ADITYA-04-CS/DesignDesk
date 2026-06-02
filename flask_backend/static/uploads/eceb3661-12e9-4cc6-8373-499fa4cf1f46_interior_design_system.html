@@ -1,0 +1,1723 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Studio.Core — Interior Design Management System</title>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;1,300;1,400&family=DM+Sans:wght@300;400;500&family=DM+Mono:wght@300;400&display=swap" rel="stylesheet" />
+  <style>
+    /* ─── RESET & ROOT ─────────────────────────────── */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg:        #080808;
+      --surface:   #111111;
+      --card:      #181818;
+      --card-2:    #1f1f1f;
+      --border:    #282828;
+      --border-2:  #333333;
+      --gold:      #C9A96E;
+      --gold-dim:  #8B6A3E;
+      --gold-pale: rgba(201,169,110,.12);
+      --white:     #F4EFE6;
+      --muted:     #6E6860;
+      --danger:    #C0614A;
+      --success:   #5A8C6E;
+      --font-serif: 'Cormorant Garamond', Georgia, serif;
+      --font-sans:  'DM Sans', sans-serif;
+      --font-mono:  'DM Mono', monospace;
+      --r:          6px;
+      --r-lg:       12px;
+      --transition: 0.28s cubic-bezier(.4,0,.2,1);
+    }
+
+    html { scroll-behavior: smooth; }
+    body {
+      font-family: var(--font-sans);
+      background: var(--bg);
+      color: var(--white);
+      min-height: 100vh;
+      overflow-x: hidden;
+      font-size: 15px;
+      line-height: 1.6;
+    }
+
+    /* ─── PAGE SYSTEM ─────────────────────────────── */
+    .page { display: none; min-height: 100vh; animation: fadeIn .4s ease; }
+    .page.active { display: block; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: translateY(0); } }
+
+    /* ─── SHARED COMPONENTS ───────────────────────── */
+    .btn {
+      display: inline-flex; align-items: center; gap: 8px;
+      padding: 11px 26px; border-radius: var(--r);
+      font-family: var(--font-sans); font-size: 13px; font-weight: 500;
+      letter-spacing: .06em; text-transform: uppercase; cursor: pointer;
+      border: none; transition: var(--transition); text-decoration: none;
+    }
+    .btn-gold {
+      background: var(--gold); color: #1a1208;
+    }
+    .btn-gold:hover { background: #DDB97E; transform: translateY(-1px); }
+    .btn-outline {
+      background: transparent; color: var(--white);
+      border: 1px solid var(--border-2);
+    }
+    .btn-outline:hover { border-color: var(--gold); color: var(--gold); }
+    .btn-ghost { background: var(--card); color: var(--white); }
+    .btn-ghost:hover { background: var(--card-2); }
+
+    .badge {
+      display: inline-block; padding: 3px 10px; border-radius: 20px;
+      font-size: 11px; font-weight: 500; letter-spacing: .05em; text-transform: uppercase;
+    }
+    .badge-pending  { background: rgba(201,169,110,.15); color: var(--gold); }
+    .badge-active   { background: rgba(90,140,110,.15);  color: #7EC99A; }
+    .badge-review   { background: rgba(100,140,200,.15); color: #7EA8D9; }
+    .badge-complete { background: rgba(140,140,140,.12); color: #A0A0A0; }
+    .badge-rejected { background: rgba(192,97,74,.15);   color: #E08070; }
+
+    .tag {
+      display: inline-block; padding: 3px 9px; border-radius: 4px;
+      background: var(--card-2); border: 1px solid var(--border);
+      font-size: 11px; color: var(--muted); font-family: var(--font-mono);
+    }
+
+    .divider { border: none; border-top: 1px solid var(--border); margin: 0; }
+
+    input, select, textarea {
+      width: 100%; padding: 10px 14px;
+      background: var(--surface); color: var(--white);
+      border: 1px solid var(--border); border-radius: var(--r);
+      font-family: var(--font-sans); font-size: 14px;
+      transition: border-color var(--transition);
+      outline: none; resize: vertical;
+    }
+    input::placeholder, textarea::placeholder { color: var(--muted); }
+    input:focus, select:focus, textarea:focus { border-color: var(--gold); }
+    select option { background: var(--surface); }
+
+    label {
+      display: block; font-size: 11px; letter-spacing: .08em;
+      text-transform: uppercase; color: var(--muted); margin-bottom: 6px;
+    }
+
+    .field { margin-bottom: 18px; }
+
+    /* ─── SCROLLBAR ───────────────────────────────── */
+    ::-webkit-scrollbar { width: 6px; }
+    ::-webkit-scrollbar-track { background: var(--bg); }
+    ::-webkit-scrollbar-thumb { background: var(--border-2); border-radius: 3px; }
+
+    /* ══════════════════════════════════════════════════
+       PAGE 1 — LANDING HOME
+    ══════════════════════════════════════════════════ */
+
+    /* Nav */
+    .home-nav {
+      position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 20px 60px;
+      background: linear-gradient(to bottom, rgba(8,8,8,.95) 0%, transparent 100%);
+      backdrop-filter: blur(8px);
+    }
+    .home-nav .logo {
+      font-family: var(--font-serif); font-size: 22px; letter-spacing: .1em;
+      color: var(--white); cursor: pointer;
+    }
+    .home-nav .logo span { color: var(--gold); }
+    .home-nav .nav-links { display: flex; gap: 36px; }
+    .home-nav .nav-links a {
+      color: var(--muted); font-size: 12px; letter-spacing: .1em;
+      text-transform: uppercase; text-decoration: none;
+      transition: color var(--transition);
+    }
+    .home-nav .nav-links a:hover { color: var(--white); }
+    .home-nav .nav-actions { display: flex; gap: 10px; }
+
+    /* Hero */
+    .hero {
+      min-height: 100vh; display: flex; align-items: center;
+      position: relative; overflow: hidden;
+      padding: 120px 60px 80px;
+    }
+    .hero-bg {
+      position: absolute; inset: 0; z-index: 0;
+      background:
+        radial-gradient(ellipse 80% 60% at 70% 50%, rgba(201,169,110,.07) 0%, transparent 60%),
+        radial-gradient(ellipse 40% 40% at 20% 80%, rgba(139,106,62,.06) 0%, transparent 50%),
+        linear-gradient(160deg, #0d0b08 0%, #080808 100%);
+    }
+    .hero-grid {
+      position: absolute; inset: 0; z-index: 0;
+      background-image:
+        linear-gradient(rgba(40,40,40,.3) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(40,40,40,.3) 1px, transparent 1px);
+      background-size: 80px 80px;
+      mask-image: radial-gradient(ellipse 60% 60% at 70% 50%, black 0%, transparent 70%);
+    }
+    .hero-content { position: relative; z-index: 1; max-width: 680px; }
+    .hero-label {
+      display: flex; align-items: center; gap: 12px;
+      font-size: 11px; letter-spacing: .18em; text-transform: uppercase;
+      color: var(--gold); margin-bottom: 28px;
+    }
+    .hero-label::before {
+      content: ''; width: 40px; height: 1px; background: var(--gold);
+    }
+    .hero h1 {
+      font-family: var(--font-serif); font-size: clamp(52px,7vw,88px);
+      font-weight: 300; line-height: 1.05; letter-spacing: -.01em;
+      color: var(--white); margin-bottom: 28px;
+    }
+    .hero h1 em { font-style: italic; color: var(--gold); }
+    .hero p {
+      font-size: 16px; color: var(--muted); max-width: 480px;
+      line-height: 1.75; margin-bottom: 44px;
+    }
+    .hero-actions { display: flex; gap: 14px; flex-wrap: wrap; }
+
+    .hero-stats {
+      position: absolute; right: 60px; bottom: 80px; z-index: 1;
+      display: flex; flex-direction: column; gap: 24px; align-items: flex-end;
+    }
+    .hero-stat-item { text-align: right; }
+    .hero-stat-num {
+      font-family: var(--font-serif); font-size: 36px; font-weight: 300;
+      color: var(--white); line-height: 1;
+    }
+    .hero-stat-num span { color: var(--gold); }
+    .hero-stat-label { font-size: 11px; letter-spacing: .1em; color: var(--muted); text-transform: uppercase; }
+
+    /* Services Section */
+    .section { padding: 100px 60px; }
+    .section-header { margin-bottom: 60px; }
+    .section-eyebrow {
+      font-size: 11px; letter-spacing: .2em; text-transform: uppercase;
+      color: var(--gold); margin-bottom: 16px; display: flex; align-items: center; gap: 12px;
+    }
+    .section-eyebrow::after { content: ''; flex: 1; height: 1px; background: var(--border); max-width: 80px; }
+    .section-title {
+      font-family: var(--font-serif); font-size: clamp(34px,4vw,52px);
+      font-weight: 300; letter-spacing: -.01em; color: var(--white);
+    }
+    .section-title em { font-style: italic; color: var(--gold); }
+
+    .services-grid {
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: 2px;
+    }
+    .service-card {
+      background: var(--surface); padding: 44px 36px;
+      border: 1px solid var(--border); position: relative; overflow: hidden;
+      transition: var(--transition); cursor: default;
+    }
+    .service-card:hover { background: var(--card); border-color: var(--border-2); }
+    .service-card::before {
+      content: ''; position: absolute; top: 0; left: 0; right: 0;
+      height: 2px; background: var(--gold); transform: scaleX(0);
+      transform-origin: left; transition: transform var(--transition);
+    }
+    .service-card:hover::before { transform: scaleX(1); }
+    .service-num {
+      font-family: var(--font-mono); font-size: 11px; color: var(--gold);
+      letter-spacing: .1em; margin-bottom: 20px;
+    }
+    .service-icon {
+      font-size: 28px; margin-bottom: 16px; display: block;
+    }
+    .service-name {
+      font-family: var(--font-serif); font-size: 22px; font-weight: 400;
+      color: var(--white); margin-bottom: 12px;
+    }
+    .service-desc { font-size: 13px; color: var(--muted); line-height: 1.7; }
+
+    /* Projects Section */
+    .projects-section { padding: 80px 60px; background: var(--surface); }
+    .projects-grid {
+      display: grid; grid-template-columns: 2fr 1fr 1fr; grid-template-rows: auto auto;
+      gap: 2px; margin-top: 50px;
+    }
+    .proj-card {
+      background: var(--card); padding: 40px 32px;
+      border: 1px solid var(--border); position: relative;
+      overflow: hidden; transition: var(--transition);
+    }
+    .proj-card:hover { background: var(--card-2); }
+    .proj-card.large { grid-row: span 2; min-height: 360px; display: flex; flex-direction: column; justify-content: flex-end; }
+    .proj-card .proj-visual {
+      position: absolute; inset: 0; z-index: 0;
+      background: linear-gradient(160deg, rgba(201,169,110,.06) 0%, transparent 60%);
+    }
+    .proj-card.large .proj-visual {
+      background: linear-gradient(180deg, transparent 0%, rgba(8,8,8,.9) 100%),
+                  linear-gradient(135deg, rgba(201,169,110,.08) 0%, transparent 50%);
+    }
+    .proj-content { position: relative; z-index: 1; }
+    .proj-type { font-size: 10px; letter-spacing: .18em; text-transform: uppercase; color: var(--gold); margin-bottom: 10px; }
+    .proj-name { font-family: var(--font-serif); font-size: 24px; font-weight: 400; color: var(--white); margin-bottom: 8px; }
+    .proj-meta { font-size: 12px; color: var(--muted); }
+
+    /* CTA Section */
+    .cta-section {
+      padding: 100px 60px; text-align: center;
+      background: linear-gradient(180deg, var(--bg) 0%, rgba(201,169,110,.04) 50%, var(--bg) 100%);
+    }
+    .cta-section h2 {
+      font-family: var(--font-serif); font-size: clamp(36px,5vw,64px);
+      font-weight: 300; line-height: 1.1; margin-bottom: 24px;
+    }
+    .cta-section h2 em { font-style: italic; color: var(--gold); }
+    .cta-section p { color: var(--muted); font-size: 16px; margin-bottom: 40px; max-width: 480px; margin-left: auto; margin-right: auto; }
+
+    /* Footer */
+    .home-footer {
+      padding: 40px 60px; border-top: 1px solid var(--border);
+      display: flex; align-items: center; justify-content: space-between;
+    }
+    .footer-logo { font-family: var(--font-serif); font-size: 18px; color: var(--muted); }
+    .footer-copy { font-size: 12px; color: var(--muted); }
+
+
+    /* ══════════════════════════════════════════════════
+       PAGE 2 — AUTH (LOGIN / REGISTER)
+    ══════════════════════════════════════════════════ */
+    .auth-page {
+      min-height: 100vh; display: flex;
+    }
+    .auth-panel {
+      flex: 1; padding: 60px;
+      display: flex; flex-direction: column; justify-content: center;
+    }
+    .auth-visual {
+      width: 42%; background:
+        linear-gradient(135deg, rgba(201,169,110,.1) 0%, transparent 50%),
+        linear-gradient(225deg, rgba(139,106,62,.08) 0%, transparent 50%),
+        var(--surface);
+      border-left: 1px solid var(--border);
+      display: flex; flex-direction: column; justify-content: center;
+      align-items: center; padding: 60px; position: relative; overflow: hidden;
+    }
+    .auth-visual-grid {
+      position: absolute; inset: 0;
+      background-image:
+        linear-gradient(rgba(40,40,40,.4) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(40,40,40,.4) 1px, transparent 1px);
+      background-size: 60px 60px;
+    }
+    .auth-visual-content { position: relative; z-index: 1; text-align: center; }
+    .auth-visual-logo {
+      font-family: var(--font-serif); font-size: 48px; font-weight: 300;
+      color: var(--white); margin-bottom: 20px;
+    }
+    .auth-visual-logo span { color: var(--gold); }
+    .auth-visual p { color: var(--muted); font-size: 14px; line-height: 1.7; max-width: 280px; }
+    .auth-visual-features { margin-top: 48px; display: flex; flex-direction: column; gap: 14px; width: 100%; max-width: 260px; }
+    .auth-feature {
+      display: flex; align-items: center; gap: 12px;
+      font-size: 13px; color: var(--muted);
+    }
+    .auth-feature-dot {
+      width: 6px; height: 6px; border-radius: 50%;
+      background: var(--gold); flex-shrink: 0;
+    }
+
+    .auth-form-wrap { max-width: 420px; width: 100%; }
+    .auth-tabs {
+      display: flex; gap: 0; margin-bottom: 40px;
+      border-bottom: 1px solid var(--border);
+    }
+    .auth-tab {
+      padding: 12px 0; margin-right: 32px; font-size: 14px; font-weight: 500;
+      color: var(--muted); cursor: pointer; border-bottom: 2px solid transparent;
+      transition: var(--transition); position: relative; bottom: -1px;
+    }
+    .auth-tab.active { color: var(--white); border-bottom-color: var(--gold); }
+
+    .auth-form { display: none; }
+    .auth-form.active { display: block; }
+
+    .auth-title {
+      font-family: var(--font-serif); font-size: 34px; font-weight: 300;
+      margin-bottom: 6px;
+    }
+    .auth-sub { font-size: 13px; color: var(--muted); margin-bottom: 36px; }
+
+    .role-selector {
+      display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 20px;
+    }
+    .role-option {
+      padding: 14px; border: 1px solid var(--border); border-radius: var(--r);
+      cursor: pointer; transition: var(--transition); text-align: center;
+    }
+    .role-option:hover { border-color: var(--border-2); }
+    .role-option.selected { border-color: var(--gold); background: var(--gold-pale); }
+    .role-option .role-icon { font-size: 22px; margin-bottom: 6px; }
+    .role-option .role-name { font-size: 12px; font-weight: 500; }
+    .role-option .role-desc { font-size: 11px; color: var(--muted); margin-top: 2px; }
+
+    .or-divider {
+      display: flex; align-items: center; gap: 16px; margin: 20px 0;
+    }
+    .or-divider::before, .or-divider::after {
+      content: ''; flex: 1; height: 1px; background: var(--border);
+    }
+    .or-divider span { font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: .1em; }
+
+    .auth-footer-link {
+      text-align: center; margin-top: 24px;
+      font-size: 13px; color: var(--muted);
+    }
+    .auth-footer-link a { color: var(--gold); cursor: pointer; text-decoration: none; }
+    .back-link {
+      display: flex; align-items: center; gap: 8px;
+      color: var(--muted); font-size: 12px; letter-spacing: .08em;
+      text-transform: uppercase; cursor: pointer; margin-bottom: 48px;
+      transition: color var(--transition); text-decoration: none;
+    }
+    .back-link:hover { color: var(--white); }
+
+
+    /* ══════════════════════════════════════════════════
+       PAGE 3 — CLIENT DASHBOARD
+    ══════════════════════════════════════════════════ */
+    .dashboard-layout {
+      display: flex; min-height: 100vh;
+    }
+
+    /* Sidebar */
+    .sidebar {
+      width: 240px; flex-shrink: 0;
+      background: var(--surface); border-right: 1px solid var(--border);
+      display: flex; flex-direction: column;
+      position: sticky; top: 0; height: 100vh; overflow-y: auto;
+    }
+    .sidebar-logo {
+      padding: 28px 24px 20px;
+      font-family: var(--font-serif); font-size: 20px; color: var(--white);
+      border-bottom: 1px solid var(--border);
+    }
+    .sidebar-logo span { color: var(--gold); }
+
+    .sidebar-section { padding: 20px 16px 8px; }
+    .sidebar-section-label {
+      font-size: 10px; letter-spacing: .14em; text-transform: uppercase;
+      color: var(--muted); padding: 0 8px; margin-bottom: 6px;
+    }
+    .sidebar-link {
+      display: flex; align-items: center; gap: 10px;
+      padding: 9px 12px; border-radius: var(--r);
+      font-size: 13px; color: var(--muted); cursor: pointer;
+      transition: var(--transition); text-decoration: none;
+      margin-bottom: 2px;
+    }
+    .sidebar-link:hover { color: var(--white); background: var(--card); }
+    .sidebar-link.active { color: var(--white); background: var(--gold-pale); }
+    .sidebar-link.active .sidebar-icon { color: var(--gold); }
+    .sidebar-icon { font-size: 16px; width: 20px; text-align: center; }
+
+    .sidebar-user {
+      margin-top: auto; padding: 20px 16px;
+      border-top: 1px solid var(--border);
+    }
+    .sidebar-user-info {
+      display: flex; align-items: center; gap: 10px;
+    }
+    .sidebar-avatar {
+      width: 34px; height: 34px; border-radius: 50%;
+      background: var(--gold-pale); border: 1px solid var(--gold-dim);
+      display: flex; align-items: center; justify-content: center;
+      font-family: var(--font-serif); font-size: 14px; color: var(--gold); flex-shrink: 0;
+    }
+    .sidebar-name { font-size: 13px; font-weight: 500; }
+    .sidebar-role { font-size: 11px; color: var(--muted); }
+
+    /* Main Content */
+    .main-content {
+      flex: 1; padding: 48px 52px; overflow-y: auto;
+    }
+
+    .page-header {
+      margin-bottom: 40px;
+      display: flex; align-items: flex-start; justify-content: space-between;
+    }
+    .page-title-wrap {}
+    .page-eyebrow { font-size: 11px; letter-spacing: .16em; text-transform: uppercase; color: var(--gold); margin-bottom: 6px; }
+    .page-title { font-family: var(--font-serif); font-size: 32px; font-weight: 300; color: var(--white); }
+
+    /* Stats Row */
+    .stats-row {
+      display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px;
+      margin-bottom: 36px;
+    }
+    .stat-card {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: var(--r-lg); padding: 24px 22px;
+      transition: var(--transition);
+    }
+    .stat-card:hover { border-color: var(--border-2); }
+    .stat-label { font-size: 11px; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); margin-bottom: 10px; }
+    .stat-value { font-family: var(--font-serif); font-size: 32px; font-weight: 300; color: var(--white); line-height: 1; }
+    .stat-value .unit { font-size: 16px; color: var(--muted); }
+    .stat-change { font-size: 11px; color: var(--success); margin-top: 6px; }
+
+    /* Content Grid */
+    .content-grid {
+      display: grid; grid-template-columns: 1fr 380px; gap: 24px;
+    }
+
+    /* Project Cards */
+    .card {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: var(--r-lg); overflow: hidden;
+    }
+    .card-header {
+      padding: 22px 26px; border-bottom: 1px solid var(--border);
+      display: flex; align-items: center; justify-content: space-between;
+    }
+    .card-title { font-size: 15px; font-weight: 500; }
+    .card-body { padding: 22px 26px; }
+
+    .project-item {
+      display: flex; align-items: center; gap: 16px;
+      padding: 16px 0; border-bottom: 1px solid var(--border);
+    }
+    .project-item:last-child { border-bottom: none; }
+    .project-icon {
+      width: 42px; height: 42px; border-radius: var(--r);
+      background: var(--gold-pale); border: 1px solid rgba(201,169,110,.2);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 18px; flex-shrink: 0;
+    }
+    .project-info { flex: 1; }
+    .project-name { font-size: 14px; font-weight: 500; margin-bottom: 4px; }
+    .project-meta-row { display: flex; align-items: center; gap: 8px; }
+    .project-type-tag { font-size: 11px; color: var(--muted); }
+
+    /* Progress Bar */
+    .progress-bar-wrap { margin-top: 8px; }
+    .progress-bar-bg {
+      height: 3px; background: var(--border); border-radius: 2px; overflow: hidden;
+    }
+    .progress-bar-fill {
+      height: 100%; background: var(--gold); border-radius: 2px;
+      transition: width .6s ease;
+    }
+    .progress-label { display: flex; justify-content: space-between; font-size: 11px; color: var(--muted); margin-bottom: 4px; }
+
+    /* Inquiry Form */
+    .inquiry-steps {
+      display: flex; gap: 0; margin-bottom: 28px;
+      position: relative;
+    }
+    .inquiry-steps::before {
+      content: ''; position: absolute; top: 14px; left: 0; right: 0;
+      height: 1px; background: var(--border); z-index: 0;
+    }
+    .inquiry-step {
+      flex: 1; text-align: center; position: relative; z-index: 1;
+    }
+    .step-dot {
+      width: 28px; height: 28px; border-radius: 50%;
+      background: var(--card); border: 1px solid var(--border);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 11px; color: var(--muted); margin: 0 auto 6px;
+      transition: var(--transition);
+    }
+    .inquiry-step.done .step-dot { background: var(--gold); border-color: var(--gold); color: #1a1208; }
+    .inquiry-step.active .step-dot { border-color: var(--gold); color: var(--gold); }
+    .step-label { font-size: 10px; text-transform: uppercase; letter-spacing: .1em; color: var(--muted); }
+    .inquiry-step.active .step-label, .inquiry-step.done .step-label { color: var(--white); }
+
+    /* Timeline */
+    .timeline { padding: 0; }
+    .timeline-item {
+      display: flex; gap: 16px; padding-bottom: 24px; position: relative;
+    }
+    .timeline-item::before {
+      content: ''; position: absolute; left: 14px; top: 28px; bottom: 0;
+      width: 1px; background: var(--border);
+    }
+    .timeline-item:last-child::before { display: none; }
+    .timeline-dot {
+      width: 28px; height: 28px; border-radius: 50%; flex-shrink: 0;
+      background: var(--card); border: 1px solid var(--border);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 12px;
+    }
+    .timeline-dot.gold { background: var(--gold-pale); border-color: var(--gold); color: var(--gold); }
+    .timeline-content {}
+    .timeline-title { font-size: 13px; font-weight: 500; margin-bottom: 2px; }
+    .timeline-time { font-size: 11px; color: var(--muted); }
+
+
+    /* ══════════════════════════════════════════════════
+       PAGE 4 — ADMIN DASHBOARD
+    ══════════════════════════════════════════════════ */
+    .admin-header {
+      background: var(--surface); border-bottom: 1px solid var(--border);
+      padding: 20px 48px;
+      display: flex; align-items: center; justify-content: space-between;
+      position: sticky; top: 0; z-index: 50;
+    }
+    .admin-logo { font-family: var(--font-serif); font-size: 20px; }
+    .admin-logo span { color: var(--gold); }
+    .admin-logo small { font-size: 11px; color: var(--muted); margin-left: 8px; font-family: var(--font-sans); }
+    .admin-nav-links { display: flex; gap: 4px; }
+    .admin-nav-item {
+      padding: 7px 14px; border-radius: var(--r);
+      font-size: 12px; letter-spacing: .06em; text-transform: uppercase;
+      color: var(--muted); cursor: pointer; transition: var(--transition);
+    }
+    .admin-nav-item:hover { color: var(--white); background: var(--card); }
+    .admin-nav-item.active { color: var(--white); background: var(--card); }
+
+    .admin-body { padding: 40px 48px; }
+
+    .admin-stats {
+      display: grid; grid-template-columns: repeat(5, 1fr); gap: 14px;
+      margin-bottom: 36px;
+    }
+    .admin-stat {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: var(--r-lg); padding: 20px 18px;
+    }
+    .admin-stat-label { font-size: 10px; letter-spacing: .12em; text-transform: uppercase; color: var(--muted); margin-bottom: 8px; }
+    .admin-stat-value { font-family: var(--font-serif); font-size: 28px; font-weight: 300; line-height: 1; }
+    .admin-stat-sub { font-size: 11px; color: var(--muted); margin-top: 4px; }
+
+    .admin-grid { display: grid; grid-template-columns: 1fr 320px; gap: 24px; }
+    .admin-grid-left { display: flex; flex-direction: column; gap: 24px; }
+
+    /* Table */
+    .table-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; }
+    thead tr { border-bottom: 1px solid var(--border); }
+    th {
+      padding: 10px 16px; text-align: left;
+      font-size: 10px; letter-spacing: .12em; text-transform: uppercase;
+      color: var(--muted); font-weight: 400;
+    }
+    td { padding: 14px 16px; font-size: 13px; border-bottom: 1px solid var(--border); }
+    tr:last-child td { border-bottom: none; }
+    tbody tr { transition: background var(--transition); }
+    tbody tr:hover { background: var(--card); }
+    .td-name { font-weight: 500; }
+    .td-meta { color: var(--muted); font-size: 12px; }
+
+    /* Action Buttons for table */
+    .action-row { display: flex; gap: 6px; }
+    .action-btn {
+      padding: 5px 12px; border-radius: 4px; font-size: 11px;
+      cursor: pointer; border: none; transition: var(--transition); font-family: var(--font-sans);
+    }
+    .action-btn-approve { background: rgba(90,140,110,.2); color: #7EC99A; }
+    .action-btn-approve:hover { background: rgba(90,140,110,.35); }
+    .action-btn-review { background: rgba(100,140,200,.2); color: #7EA8D9; }
+    .action-btn-review:hover { background: rgba(100,140,200,.35); }
+    .action-btn-reject { background: rgba(192,97,74,.2); color: #E08070; }
+    .action-btn-reject:hover { background: rgba(192,97,74,.35); }
+
+    /* Budget Chart */
+    .budget-row {
+      display: flex; align-items: center; gap: 12px; padding: 10px 0;
+      border-bottom: 1px solid var(--border);
+    }
+    .budget-row:last-child { border-bottom: none; }
+    .budget-label { font-size: 12px; color: var(--muted); width: 110px; flex-shrink: 0; }
+    .budget-bar-wrap { flex: 1; }
+    .budget-bar-bg { height: 6px; background: var(--border); border-radius: 3px; overflow: hidden; }
+    .budget-bar-fill { height: 100%; border-radius: 3px; }
+    .budget-amount { font-size: 12px; color: var(--white); width: 70px; text-align: right; flex-shrink: 0; }
+
+    /* Notification dot */
+    .notif-dot {
+      width: 7px; height: 7px; border-radius: 50%;
+      background: var(--gold); display: inline-block; margin-left: 6px;
+      animation: pulse 2s infinite;
+    }
+    @keyframes pulse {
+      0%, 100% { opacity: 1; } 50% { opacity: .4; }
+    }
+
+    /* ─── RESPONSIVE ──────────────────────────── */
+    @media (max-width: 900px) {
+      .home-nav { padding: 18px 24px; }
+      .home-nav .nav-links { display: none; }
+      .hero { padding: 120px 24px 80px; }
+      .hero-stats { position: static; flex-direction: row; gap: 32px; margin-top: 40px; flex-wrap: wrap; }
+      .hero-stat-item { text-align: left; }
+      .section { padding: 60px 24px; }
+      .services-grid { grid-template-columns: 1fr; gap: 1px; }
+      .projects-section { padding: 60px 24px; }
+      .projects-grid { grid-template-columns: 1fr; grid-template-rows: auto; }
+      .proj-card.large { grid-row: auto; min-height: 200px; }
+      .cta-section { padding: 60px 24px; }
+      .home-footer { padding: 28px 24px; }
+
+      .auth-visual { display: none; }
+      .auth-panel { padding: 40px 24px; }
+
+      .sidebar { position: fixed; left: -240px; z-index: 200; transition: left var(--transition); }
+      .sidebar.open { left: 0; }
+      .main-content { padding: 24px 20px; }
+      .stats-row { grid-template-columns: 1fr 1fr; }
+      .content-grid { grid-template-columns: 1fr; }
+
+      .admin-header { padding: 16px 20px; }
+      .admin-nav-links { display: none; }
+      .admin-body { padding: 24px 20px; }
+      .admin-stats { grid-template-columns: 1fr 1fr; }
+      .admin-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- ═══════════════════════════════════════════════════
+     PAGE 1 — HOME / LANDING
+════════════════════════════════════════════════════ -->
+<div id="page-home" class="page active">
+
+  <!-- Nav -->
+  <nav class="home-nav">
+    <div class="logo">Studio<span>.</span>Core</div>
+    <div class="nav-links">
+      <a href="#">Services</a>
+      <a href="#">Projects</a>
+      <a href="#">About</a>
+      <a href="#">Contact</a>
+    </div>
+    <div class="nav-actions">
+      <button class="btn btn-outline" onclick="showPage('page-auth')">Sign In</button>
+      <button class="btn btn-gold" onclick="showPage('page-auth')">Get Started</button>
+    </div>
+  </nav>
+
+  <!-- Hero -->
+  <section class="hero">
+    <div class="hero-bg"></div>
+    <div class="hero-grid"></div>
+    <div class="hero-content">
+      <div class="hero-label">Interior Design Management System</div>
+      <h1>Design<br/>Without<br/><em>Limits.</em></h1>
+      <p>A centralized platform for interior designers to manage clients, projects, materials, and budgets — elegantly and efficiently.</p>
+      <div class="hero-actions">
+        <button class="btn btn-gold" onclick="showPage('page-auth')">Start a Project</button>
+        <button class="btn btn-outline" onclick="showPage('page-client')">View Dashboard</button>
+      </div>
+    </div>
+    <div class="hero-stats">
+      <div class="hero-stat-item">
+        <div class="hero-stat-num">48<span>+</span></div>
+        <div class="hero-stat-label">Active Projects</div>
+      </div>
+      <div class="hero-stat-item">
+        <div class="hero-stat-num">₹2.4<span>Cr</span></div>
+        <div class="hero-stat-label">Budget Managed</div>
+      </div>
+      <div class="hero-stat-item">
+        <div class="hero-stat-num">120<span>+</span></div>
+        <div class="hero-stat-label">Clients Served</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Services -->
+  <section class="section">
+    <div class="section-header">
+      <div class="section-eyebrow">What We Offer</div>
+      <h2 class="section-title">Manage Every Aspect of<br/><em>Interior Design</em></h2>
+    </div>
+    <div class="services-grid">
+      <div class="service-card">
+        <div class="service-num">01</div>
+        <span class="service-icon">🪑</span>
+        <div class="service-name">Client Management</div>
+        <div class="service-desc">Store and retrieve client profiles, contact details, preferences, and communication history in one organized place.</div>
+      </div>
+      <div class="service-card">
+        <div class="service-num">02</div>
+        <span class="service-icon">📐</span>
+        <div class="service-name">Project Tracking</div>
+        <div class="service-desc">Create, update, and monitor design projects from initial concept to final execution with real-time progress tracking.</div>
+      </div>
+      <div class="service-card">
+        <div class="service-num">03</div>
+        <span class="service-icon">🪵</span>
+        <div class="service-name">Material & FF&E</div>
+        <div class="service-desc">Maintain detailed inventories of materials, finishes, furniture, fixtures, and equipment across all projects.</div>
+      </div>
+      <div class="service-card">
+        <div class="service-num">04</div>
+        <span class="service-icon">💰</span>
+        <div class="service-name">Budget Control</div>
+        <div class="service-desc">Track project costs, client payments, and material expenses with precision to keep every project financially on-track.</div>
+      </div>
+      <div class="service-card">
+        <div class="service-num">05</div>
+        <span class="service-icon">📊</span>
+        <div class="service-name">Reports & Analytics</div>
+        <div class="service-desc">Generate automated reports on project status, material usage, payments, and overall business performance.</div>
+      </div>
+      <div class="service-card">
+        <div class="service-num">06</div>
+        <span class="service-icon">✨</span>
+        <div class="service-name">AI Vision Enhancement</div>
+        <div class="service-desc">Transform client room images and rough descriptions into polished, professional architectural design narratives.</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Featured Projects -->
+  <section class="projects-section">
+    <div class="section-header">
+      <div class="section-eyebrow">Portfolio</div>
+      <h2 class="section-title">Featured <em>Projects</em></h2>
+    </div>
+    <div class="projects-grid">
+      <div class="proj-card large">
+        <div class="proj-visual"></div>
+        <div class="proj-content">
+          <div class="proj-type">Residential · Penthouse</div>
+          <div class="proj-name">The Ashwood Residences</div>
+          <div class="proj-meta">Pune, Maharashtra · ₹42L Budget · 8 months</div>
+          <div style="margin-top:14px"><span class="badge badge-active">Active</span></div>
+        </div>
+      </div>
+      <div class="proj-card">
+        <div class="proj-visual"></div>
+        <div class="proj-content">
+          <div class="proj-type">Commercial · Café</div>
+          <div class="proj-name">Velvet Brew Studio</div>
+          <div class="proj-meta">Kolhapur · ₹18L</div>
+        </div>
+      </div>
+      <div class="proj-card">
+        <div class="proj-visual"></div>
+        <div class="proj-content">
+          <div class="proj-type">Office</div>
+          <div class="proj-name">TechHub Co-Work</div>
+          <div class="proj-meta">Mumbai · ₹31L</div>
+        </div>
+      </div>
+      <div class="proj-card">
+        <div class="proj-visual"></div>
+        <div class="proj-content">
+          <div class="proj-type">Residential · Villa</div>
+          <div class="proj-name">Marble & Oak Retreat</div>
+          <div class="proj-meta">Goa · ₹56L</div>
+        </div>
+      </div>
+      <div class="proj-card">
+        <div class="proj-visual"></div>
+        <div class="proj-content">
+          <div class="proj-type">Hospitality</div>
+          <div class="proj-name">The Lantern Boutique</div>
+          <div class="proj-meta">Nashik · ₹28L</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- CTA -->
+  <section class="cta-section">
+    <h2>Ready to Transform<br/><em>Your Studio?</em></h2>
+    <p>Join designers who manage clients, projects, and budgets the modern way — in one elegant platform.</p>
+    <div style="display:flex;gap:14px;justify-content:center;flex-wrap:wrap">
+      <button class="btn btn-gold" onclick="showPage('page-auth')">Create Free Account</button>
+      <button class="btn btn-outline" onclick="showPage('page-admin')">Admin Preview</button>
+    </div>
+  </section>
+
+  <!-- Footer -->
+  <footer class="home-footer">
+    <div class="footer-logo">Studio.Core</div>
+    <div class="footer-copy">Interior Design Management System · D.Y. Patil University · MCA 2025–26</div>
+    <div style="font-size:12px;color:var(--muted)">Aditya Jangouda & Tanvi Sutar</div>
+  </footer>
+</div><!-- /page-home -->
+
+
+<!-- ═══════════════════════════════════════════════════
+     PAGE 2 — AUTH
+════════════════════════════════════════════════════ -->
+<div id="page-auth" class="page">
+  <div class="auth-page">
+
+    <!-- Left Form Panel -->
+    <div class="auth-panel">
+      <a class="back-link" onclick="showPage('page-home')">← Back to Home</a>
+
+      <div class="auth-form-wrap">
+        <!-- Tabs -->
+        <div class="auth-tabs">
+          <div class="auth-tab active" onclick="switchTab('login')">Sign In</div>
+          <div class="auth-tab" onclick="switchTab('register')">Register</div>
+        </div>
+
+        <!-- LOGIN FORM -->
+        <div id="auth-login" class="auth-form active">
+          <div class="auth-title">Welcome <em style="font-family:var(--font-serif);font-style:italic;color:var(--gold)">back.</em></div>
+          <div class="auth-sub">Sign in to access your Studio.Core workspace.</div>
+
+          <div class="role-selector">
+            <div class="role-option selected" onclick="selectRole(this)">
+              <div class="role-icon">🪑</div>
+              <div class="role-name">Client</div>
+              <div class="role-desc">View my projects</div>
+            </div>
+            <div class="role-option" onclick="selectRole(this)">
+              <div class="role-icon">🔑</div>
+              <div class="role-name">Admin</div>
+              <div class="role-desc">Studio management</div>
+            </div>
+          </div>
+
+          <div class="field">
+            <label>Email Address</label>
+            <input type="email" placeholder="you@studio.co" />
+          </div>
+          <div class="field">
+            <label>Password</label>
+            <input type="password" placeholder="••••••••" />
+          </div>
+
+          <button class="btn btn-gold" style="width:100%;justify-content:center;margin-top:4px"
+            onclick="handleLogin()">Sign In to Studio</button>
+
+          <div class="auth-footer-link" style="margin-top:16px">
+            <a>Forgot password?</a>
+          </div>
+        </div>
+
+        <!-- REGISTER FORM -->
+        <div id="auth-register" class="auth-form">
+          <div class="auth-title">Join <em style="font-family:var(--font-serif);font-style:italic;color:var(--gold)">Studio.</em></div>
+          <div class="auth-sub">Create your account to begin managing your design projects.</div>
+
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px">
+            <div class="field">
+              <label>First Name</label>
+              <input type="text" placeholder="Aditya" />
+            </div>
+            <div class="field">
+              <label>Last Name</label>
+              <input type="text" placeholder="Jangouda" />
+            </div>
+          </div>
+
+          <div class="field">
+            <label>Email Address</label>
+            <input type="email" placeholder="you@studio.co" />
+          </div>
+          <div class="field">
+            <label>Phone Number</label>
+            <input type="tel" placeholder="+91 98765 43210" />
+          </div>
+          <div class="field">
+            <label>Password</label>
+            <input type="password" placeholder="Min. 8 characters" />
+          </div>
+
+          <div class="field">
+            <label>Account Type</label>
+            <select>
+              <option>Client — I want to commission design work</option>
+              <option>Admin — I manage the design studio</option>
+            </select>
+          </div>
+
+          <button class="btn btn-gold" style="width:100%;justify-content:center"
+            onclick="showPage('page-client')">Create Account</button>
+
+          <div class="auth-footer-link">
+            Already have an account? <a onclick="switchTab('login')">Sign in</a>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Right Visual Panel -->
+    <div class="auth-visual">
+      <div class="auth-visual-grid"></div>
+      <div class="auth-visual-content">
+        <div class="auth-visual-logo">Studio<span>.</span>Core</div>
+        <p>Your complete interior design management platform — clients, projects, materials, and budgets in one place.</p>
+        <div class="auth-visual-features">
+          <div class="auth-feature"><div class="auth-feature-dot"></div>Centralized client database</div>
+          <div class="auth-feature"><div class="auth-feature-dot"></div>Real-time project tracking</div>
+          <div class="auth-feature"><div class="auth-feature-dot"></div>AI vision enhancement</div>
+          <div class="auth-feature"><div class="auth-feature-dot"></div>Budget & payment tracking</div>
+          <div class="auth-feature"><div class="auth-feature-dot"></div>Automated report generation</div>
+          <div class="auth-feature"><div class="auth-feature-dot"></div>Material & FF&E management</div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div><!-- /page-auth -->
+
+
+<!-- ═══════════════════════════════════════════════════
+     PAGE 3 — CLIENT DASHBOARD
+════════════════════════════════════════════════════ -->
+<div id="page-client" class="page">
+  <div class="dashboard-layout">
+
+    <!-- Sidebar -->
+    <aside class="sidebar">
+      <div class="sidebar-logo">Studio<span>.</span>Core</div>
+
+      <div class="sidebar-section">
+        <div class="sidebar-section-label">Workspace</div>
+        <a class="sidebar-link active">
+          <span class="sidebar-icon">⊞</span> Overview
+        </a>
+        <a class="sidebar-link">
+          <span class="sidebar-icon">📐</span> My Projects
+        </a>
+        <a class="sidebar-link">
+          <span class="sidebar-icon">📋</span> New Inquiry
+        </a>
+      </div>
+
+      <div class="sidebar-section">
+        <div class="sidebar-section-label">Resources</div>
+        <a class="sidebar-link">
+          <span class="sidebar-icon">🪵</span> Materials
+        </a>
+        <a class="sidebar-link">
+          <span class="sidebar-icon">💰</span> Payments
+        </a>
+        <a class="sidebar-link">
+          <span class="sidebar-icon">📊</span> Reports
+        </a>
+      </div>
+
+      <div class="sidebar-section">
+        <div class="sidebar-section-label">Account</div>
+        <a class="sidebar-link">
+          <span class="sidebar-icon">⚙</span> Settings
+        </a>
+        <a class="sidebar-link" onclick="showPage('page-home')">
+          <span class="sidebar-icon">←</span> Back to Home
+        </a>
+      </div>
+
+      <div class="sidebar-user">
+        <div class="sidebar-user-info">
+          <div class="sidebar-avatar">AJ</div>
+          <div>
+            <div class="sidebar-name">Aditya Jangouda</div>
+            <div class="sidebar-role">Client · Premium</div>
+          </div>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main -->
+    <main class="main-content">
+
+      <div class="page-header">
+        <div class="page-title-wrap">
+          <div class="page-eyebrow">Good morning, Aditya</div>
+          <h1 class="page-title">Client Workspace</h1>
+        </div>
+        <button class="btn btn-gold" onclick="document.getElementById('inquiry-section').scrollIntoView({behavior:'smooth'})">+ New Inquiry</button>
+      </div>
+
+      <!-- Stats -->
+      <div class="stats-row">
+        <div class="stat-card">
+          <div class="stat-label">Active Projects</div>
+          <div class="stat-value">3</div>
+          <div class="stat-change">↑ 1 this month</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Budget Utilised</div>
+          <div class="stat-value">₹<span style="font-size:22px">18.4</span><span class="unit">L</span></div>
+          <div class="stat-change" style="color:var(--muted)">of ₹28L total</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Completion Avg.</div>
+          <div class="stat-value">64<span class="unit">%</span></div>
+          <div class="stat-change">↑ 12% this week</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Pending Approvals</div>
+          <div class="stat-value">2</div>
+          <div class="stat-change" style="color:var(--gold)">Action needed</div>
+        </div>
+      </div>
+
+      <!-- Content Grid -->
+      <div class="content-grid">
+
+        <!-- Left: Projects + Inquiry -->
+        <div style="display:flex;flex-direction:column;gap:24px">
+
+          <!-- My Projects Card -->
+          <div class="card">
+            <div class="card-header">
+              <div class="card-title">My Projects</div>
+              <button class="btn btn-ghost" style="padding:6px 14px;font-size:12px">View All</button>
+            </div>
+            <div class="card-body">
+
+              <div class="project-item">
+                <div class="project-icon">🛋</div>
+                <div class="project-info">
+                  <div class="project-name">Living Room Redesign — Flat 4B</div>
+                  <div class="project-meta-row">
+                    <span class="project-type-tag">Residential</span>
+                    <span class="badge badge-active">Active</span>
+                  </div>
+                  <div class="progress-bar-wrap">
+                    <div class="progress-label"><span>Progress</span><span>72%</span></div>
+                    <div class="progress-bar-bg"><div class="progress-bar-fill" style="width:72%"></div></div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="project-item">
+                <div class="project-icon">🍽</div>
+                <div class="project-info">
+                  <div class="project-name">Dining Space Overhaul — Kolhapur Villa</div>
+                  <div class="project-meta-row">
+                    <span class="project-type-tag">Residential</span>
+                    <span class="badge badge-review">In Review</span>
+                  </div>
+                  <div class="progress-bar-wrap">
+                    <div class="progress-label"><span>Progress</span><span>45%</span></div>
+                    <div class="progress-bar-bg"><div class="progress-bar-fill" style="width:45%"></div></div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="project-item">
+                <div class="project-icon">🪴</div>
+                <div class="project-info">
+                  <div class="project-name">Office Lounge — TechHub Pune</div>
+                  <div class="project-meta-row">
+                    <span class="project-type-tag">Commercial</span>
+                    <span class="badge badge-pending">Pending Approval</span>
+                  </div>
+                  <div class="progress-bar-wrap">
+                    <div class="progress-label"><span>Progress</span><span>18%</span></div>
+                    <div class="progress-bar-bg"><div class="progress-bar-fill" style="width:18%"></div></div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Inquiry Form -->
+          <div class="card" id="inquiry-section">
+            <div class="card-header">
+              <div class="card-title">Submit New Project Inquiry</div>
+              <span class="tag">Step 1 of 3</span>
+            </div>
+            <div class="card-body">
+
+              <div class="inquiry-steps">
+                <div class="inquiry-step done">
+                  <div class="step-dot">✓</div>
+                  <div class="step-label">Account</div>
+                </div>
+                <div class="inquiry-step active">
+                  <div class="step-dot">2</div>
+                  <div class="step-label">Project</div>
+                </div>
+                <div class="inquiry-step">
+                  <div class="step-dot">3</div>
+                  <div class="step-label">Vision</div>
+                </div>
+              </div>
+
+              <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px">
+                <div class="field">
+                  <label>Project Title</label>
+                  <input type="text" placeholder="e.g. Master Bedroom Redesign" />
+                </div>
+                <div class="field">
+                  <label>Project Type</label>
+                  <select>
+                    <option>Residential — Apartment</option>
+                    <option>Residential — Villa / Bungalow</option>
+                    <option>Commercial — Office</option>
+                    <option>Commercial — Retail / Café</option>
+                    <option>Hospitality</option>
+                  </select>
+                </div>
+              </div>
+
+              <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px">
+                <div class="field">
+                  <label>Location / City</label>
+                  <input type="text" placeholder="Pune, Maharashtra" />
+                </div>
+                <div class="field">
+                  <label>Estimated Budget (₹)</label>
+                  <input type="text" placeholder="e.g. 12,00,000" />
+                </div>
+              </div>
+
+              <div class="field">
+                <label>Design Brief / Requirements</label>
+                <textarea rows="4" placeholder="Describe your vision, preferred style (modern, minimal, traditional), room dimensions, any special requirements..."></textarea>
+              </div>
+
+              <div class="field">
+                <label>Room Images (Optional)</label>
+                <div style="border:1px dashed var(--border-2);border-radius:var(--r);padding:32px;text-align:center;cursor:pointer" onclick="this.style.borderColor='var(--gold)'">
+                  <div style="font-size:24px;margin-bottom:8px">📷</div>
+                  <div style="font-size:13px;color:var(--muted)">Upload room photos for AI Vision Enhancement</div>
+                  <div style="font-size:11px;color:var(--muted);margin-top:4px">PNG, JPG up to 10MB each</div>
+                </div>
+              </div>
+
+              <div style="display:flex;justify-content:flex-end;gap:10px">
+                <button class="btn btn-outline">Save Draft</button>
+                <button class="btn btn-gold" onclick="showSuccessToast()">Submit Inquiry ✦</button>
+              </div>
+            </div>
+          </div>
+
+        </div>
+
+        <!-- Right: Timeline + Budget -->
+        <div style="display:flex;flex-direction:column;gap:24px">
+
+          <!-- Timeline -->
+          <div class="card">
+            <div class="card-header">
+              <div class="card-title">Activity Timeline</div>
+            </div>
+            <div class="card-body">
+              <div class="timeline">
+                <div class="timeline-item">
+                  <div class="timeline-dot gold">✦</div>
+                  <div class="timeline-content">
+                    <div class="timeline-title">Design concept approved</div>
+                    <div class="timeline-time">Living Room · 2 hours ago</div>
+                  </div>
+                </div>
+                <div class="timeline-item">
+                  <div class="timeline-dot">📋</div>
+                  <div class="timeline-content">
+                    <div class="timeline-title">Material list submitted by designer</div>
+                    <div class="timeline-time">Office Lounge · Yesterday</div>
+                  </div>
+                </div>
+                <div class="timeline-item">
+                  <div class="timeline-dot">💰</div>
+                  <div class="timeline-content">
+                    <div class="timeline-title">Payment of ₹2.5L received</div>
+                    <div class="timeline-time">Dining Space · 3 days ago</div>
+                  </div>
+                </div>
+                <div class="timeline-item">
+                  <div class="timeline-dot">🔍</div>
+                  <div class="timeline-content">
+                    <div class="timeline-title">Inquiry under admin review</div>
+                    <div class="timeline-time">Office Lounge · 4 days ago</div>
+                  </div>
+                </div>
+                <div class="timeline-item">
+                  <div class="timeline-dot">✅</div>
+                  <div class="timeline-content">
+                    <div class="timeline-title">Project initiated successfully</div>
+                    <div class="timeline-time">Living Room · 1 week ago</div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Budget Breakdown -->
+          <div class="card">
+            <div class="card-header">
+              <div class="card-title">Budget Breakdown</div>
+              <span class="tag">₹28L total</span>
+            </div>
+            <div class="card-body">
+              <div class="budget-row">
+                <div class="budget-label">Furniture</div>
+                <div class="budget-bar-wrap">
+                  <div class="budget-bar-bg">
+                    <div class="budget-bar-fill" style="width:62%;background:var(--gold)"></div>
+                  </div>
+                </div>
+                <div class="budget-amount">₹8.6L</div>
+              </div>
+              <div class="budget-row">
+                <div class="budget-label">Materials</div>
+                <div class="budget-bar-wrap">
+                  <div class="budget-bar-bg">
+                    <div class="budget-bar-fill" style="width:45%;background:#7EA8D9"></div>
+                  </div>
+                </div>
+                <div class="budget-amount">₹4.2L</div>
+              </div>
+              <div class="budget-row">
+                <div class="budget-label">Labour</div>
+                <div class="budget-bar-wrap">
+                  <div class="budget-bar-bg">
+                    <div class="budget-bar-fill" style="width:38%;background:#7EC99A"></div>
+                  </div>
+                </div>
+                <div class="budget-amount">₹3.8L</div>
+              </div>
+              <div class="budget-row">
+                <div class="budget-label">Lighting</div>
+                <div class="budget-bar-wrap">
+                  <div class="budget-bar-bg">
+                    <div class="budget-bar-fill" style="width:20%;background:#C99A7E"></div>
+                  </div>
+                </div>
+                <div class="budget-amount">₹1.8L</div>
+              </div>
+              <div style="margin-top:16px;padding-top:16px;border-top:1px solid var(--border);display:flex;justify-content:space-between;font-size:13px">
+                <span style="color:var(--muted)">Remaining Budget</span>
+                <span style="color:var(--success);font-weight:500">₹9.6L</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Switch to Admin -->
+          <div style="border:1px solid var(--border);border-radius:var(--r-lg);padding:20px;text-align:center;background:var(--gold-pale)">
+            <div style="font-size:20px;margin-bottom:8px">🔑</div>
+            <div style="font-size:13px;font-weight:500;margin-bottom:4px">Studio Administrator?</div>
+            <div style="font-size:12px;color:var(--muted);margin-bottom:14px">Switch to the admin panel to manage all projects and approvals.</div>
+            <button class="btn btn-gold" style="width:100%;justify-content:center" onclick="showPage('page-admin')">Open Admin Dashboard</button>
+          </div>
+
+        </div>
+      </div><!-- /content-grid -->
+
+    </main>
+  </div>
+</div><!-- /page-client -->
+
+
+<!-- ═══════════════════════════════════════════════════
+     PAGE 4 — ADMIN DASHBOARD
+════════════════════════════════════════════════════ -->
+<div id="page-admin" class="page">
+
+  <!-- Header -->
+  <header class="admin-header">
+    <div class="admin-logo">Studio<span>.</span>Core <small>Admin Panel</small></div>
+    <div class="admin-nav-links">
+      <div class="admin-nav-item active">Dashboard</div>
+      <div class="admin-nav-item">Projects</div>
+      <div class="admin-nav-item">Clients</div>
+      <div class="admin-nav-item">Materials</div>
+      <div class="admin-nav-item">Reports</div>
+    </div>
+    <div style="display:flex;align-items:center;gap:10px">
+      <button class="btn btn-outline" onclick="showPage('page-client')" style="padding:8px 16px;font-size:11px">Client View</button>
+      <div class="sidebar-avatar" style="width:36px;height:36px">TS</div>
+    </div>
+  </header>
+
+  <div class="admin-body">
+
+    <!-- Admin Stats -->
+    <div class="admin-stats">
+      <div class="admin-stat">
+        <div class="admin-stat-label">Total Projects</div>
+        <div class="admin-stat-value" style="color:var(--white)">48</div>
+        <div class="admin-stat-sub">12 completed this month</div>
+      </div>
+      <div class="admin-stat">
+        <div class="admin-stat-label">Active Clients</div>
+        <div class="admin-stat-value" style="color:var(--white)">34</div>
+        <div class="admin-stat-sub">↑ 6 new this month</div>
+      </div>
+      <div class="admin-stat">
+        <div class="admin-stat-label">Pending Inquiries</div>
+        <div class="admin-stat-value" style="color:var(--gold)">7 <span class="notif-dot"></span></div>
+        <div class="admin-stat-sub">Require review</div>
+      </div>
+      <div class="admin-stat">
+        <div class="admin-stat-label">Revenue (Month)</div>
+        <div class="admin-stat-value" style="color:var(--white)">₹14.2<span style="font-size:14px;color:var(--muted)">L</span></div>
+        <div class="admin-stat-sub" style="color:var(--success)">↑ 18% vs last month</div>
+      </div>
+      <div class="admin-stat">
+        <div class="admin-stat-label">Avg. Completion</div>
+        <div class="admin-stat-value" style="color:var(--white)">68<span style="font-size:16px;color:var(--muted)">%</span></div>
+        <div class="admin-stat-sub">Across all projects</div>
+      </div>
+    </div>
+
+    <div class="admin-grid">
+      <div class="admin-grid-left">
+
+        <!-- Inquiries Table -->
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title">Pending Inquiries <span class="notif-dot"></span></div>
+            <div style="display:flex;gap:8px">
+              <span class="tag">7 unread</span>
+              <button class="btn btn-outline" style="padding:6px 14px;font-size:11px">Export</button>
+            </div>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Client</th>
+                  <th>Project</th>
+                  <th>Type</th>
+                  <th>Budget</th>
+                  <th>Status</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>
+                    <div class="td-name">Priya Sharma</div>
+                    <div class="td-meta">priya@email.com</div>
+                  </td>
+                  <td>Master Bedroom Redesign</td>
+                  <td><span class="tag">Residential</span></td>
+                  <td>₹8.5L</td>
+                  <td><span class="badge badge-pending">Pending</span></td>
+                  <td>
+                    <div class="action-row">
+                      <button class="action-btn action-btn-approve">Approve</button>
+                      <button class="action-btn action-btn-review">Review</button>
+                    </div>
+                  </td>
+                </tr>
+                <tr>
+                  <td>
+                    <div class="td-name">Rohit Mehta</div>
+                    <div class="td-meta">rohit@corp.in</div>
+                  </td>
+                  <td>Corporate Office Lobby</td>
+                  <td><span class="tag">Commercial</span></td>
+                  <td>₹22L</td>
+                  <td><span class="badge badge-review">In Review</span></td>
+                  <td>
+                    <div class="action-row">
+                      <button class="action-btn action-btn-approve">Approve</button>
+                      <button class="action-btn action-btn-reject">Reject</button>
+                    </div>
+                  </td>
+                </tr>
+                <tr>
+                  <td>
+                    <div class="td-name">Sneha Patil</div>
+                    <div class="td-meta">sneha@gmail.com</div>
+                  </td>
+                  <td>Kitchen & Dining Makeover</td>
+                  <td><span class="tag">Residential</span></td>
+                  <td>₹6L</td>
+                  <td><span class="badge badge-pending">Pending</span></td>
+                  <td>
+                    <div class="action-row">
+                      <button class="action-btn action-btn-approve">Approve</button>
+                      <button class="action-btn action-btn-review">Review</button>
+                    </div>
+                  </td>
+                </tr>
+                <tr>
+                  <td>
+                    <div class="td-name">Aditya Jangouda</div>
+                    <div class="td-meta">aditya@mca.edu</div>
+                  </td>
+                  <td>Office Lounge — TechHub</td>
+                  <td><span class="tag">Commercial</span></td>
+                  <td>₹5.5L</td>
+                  <td><span class="badge badge-review">In Review</span></td>
+                  <td>
+                    <div class="action-row">
+                      <button class="action-btn action-btn-approve">Approve</button>
+                      <button class="action-btn action-btn-reject">Reject</button>
+                    </div>
+                  </td>
+                </tr>
+                <tr>
+                  <td>
+                    <div class="td-name">Kavya Iyer</div>
+                    <div class="td-meta">kavya@design.in</div>
+                  </td>
+                  <td>Boutique Café Interior</td>
+                  <td><span class="tag">Hospitality</span></td>
+                  <td>₹14L</td>
+                  <td><span class="badge badge-pending">Pending</span></td>
+                  <td>
+                    <div class="action-row">
+                      <button class="action-btn action-btn-approve">Approve</button>
+                      <button class="action-btn action-btn-review">Review</button>
+                    </div>
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Active Projects Table -->
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title">Active Projects Pipeline</div>
+            <button class="btn btn-ghost" style="padding:6px 14px;font-size:12px">Manage All</button>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Project</th>
+                  <th>Designer</th>
+                  <th>Client</th>
+                  <th>Progress</th>
+                  <th>Budget Used</th>
+                  <th>Status</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td class="td-name">Ashwood Penthouse</td>
+                  <td>Prof. Huddar</td>
+                  <td class="td-meta">Mr. Desai</td>
+                  <td>
+                    <div style="display:flex;align-items:center;gap:8px">
+                      <div style="flex:1;height:4px;background:var(--border);border-radius:2px;min-width:80px">
+                        <div style="width:80%;height:100%;background:var(--gold);border-radius:2px"></div>
+                      </div>
+                      <span style="font-size:11px;color:var(--muted)">80%</span>
+                    </div>
+                  </td>
+                  <td>₹34L / ₹42L</td>
+                  <td><span class="badge badge-active">Active</span></td>
+                </tr>
+                <tr>
+                  <td class="td-name">Velvet Brew Studio</td>
+                  <td>Tanvi Sutar</td>
+                  <td class="td-meta">Ms. Joshi</td>
+                  <td>
+                    <div style="display:flex;align-items:center;gap:8px">
+                      <div style="flex:1;height:4px;background:var(--border);border-radius:2px;min-width:80px">
+                        <div style="width:55%;height:100%;background:#7EA8D9;border-radius:2px"></div>
+                      </div>
+                      <span style="font-size:11px;color:var(--muted)">55%</span>
+                    </div>
+                  </td>
+                  <td>₹10L / ₹18L</td>
+                  <td><span class="badge badge-active">Active</span></td>
+                </tr>
+                <tr>
+                  <td class="td-name">Marble & Oak Retreat</td>
+                  <td>Prof. Huddar</td>
+                  <td class="td-meta">Dr. Kulkarni</td>
+                  <td>
+                    <div style="display:flex;align-items:center;gap:8px">
+                      <div style="flex:1;height:4px;background:var(--border);border-radius:2px;min-width:80px">
+                        <div style="width:30%;height:100%;background:#7EC99A;border-radius:2px"></div>
+                      </div>
+                      <span style="font-size:11px;color:var(--muted)">30%</span>
+                    </div>
+                  </td>
+                  <td>₹16L / ₹56L</td>
+                  <td><span class="badge badge-review">Planning</span></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- Right Panel: Materials + Quick Actions -->
+      <div style="display:flex;flex-direction:column;gap:24px">
+
+        <!-- Quick Actions -->
+        <div class="card">
+          <div class="card-header"><div class="card-title">Quick Actions</div></div>
+          <div class="card-body" style="display:flex;flex-direction:column;gap:10px">
+            <button class="btn btn-gold" style="width:100%;justify-content:center">+ Add New Client</button>
+            <button class="btn btn-outline" style="width:100%;justify-content:center">+ Create Project</button>
+            <button class="btn btn-ghost" style="width:100%;justify-content:center">📊 Generate Report</button>
+            <button class="btn btn-ghost" style="width:100%;justify-content:center">🪵 Add Material</button>
+          </div>
+        </div>
+
+        <!-- Material Stock -->
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title">Material Stock</div>
+            <span class="tag">Low stock: 2</span>
+          </div>
+          <div class="card-body">
+            <div class="budget-row">
+              <div class="budget-label">Italian Marble</div>
+              <div class="budget-bar-wrap">
+                <div class="budget-bar-bg">
+                  <div class="budget-bar-fill" style="width:70%;background:var(--gold)"></div>
+                </div>
+              </div>
+              <div class="budget-amount" style="font-size:11px">350 sqft</div>
+            </div>
+            <div class="budget-row">
+              <div class="budget-label">Teak Veneer</div>
+              <div class="budget-bar-wrap">
+                <div class="budget-bar-bg">
+                  <div class="budget-bar-fill" style="width:20%;background:#E08070"></div>
+                </div>
+              </div>
+              <div class="budget-amount" style="font-size:11px;color:#E08070">42 sqft ⚠</div>
+            </div>
+            <div class="budget-row">
+              <div class="budget-label">Pendant Lights</div>
+              <div class="budget-bar-wrap">
+                <div class="budget-bar-bg">
+                  <div class="budget-bar-fill" style="width:55%;background:#7EA8D9"></div>
+                </div>
+              </div>
+              <div class="budget-amount" style="font-size:11px">22 units</div>
+            </div>
+            <div class="budget-row">
+              <div class="budget-label">Fabric (Linen)</div>
+              <div class="budget-bar-wrap">
+                <div class="budget-bar-bg">
+                  <div class="budget-bar-fill" style="width:15%;background:#E08070"></div>
+                </div>
+              </div>
+              <div class="budget-amount" style="font-size:11px;color:#E08070">8m ⚠</div>
+            </div>
+            <div class="budget-row">
+              <div class="budget-label">Cement Plaster</div>
+              <div class="budget-bar-wrap">
+                <div class="budget-bar-bg">
+                  <div class="budget-bar-fill" style="width:85%;background:#7EC99A"></div>
+                </div>
+              </div>
+              <div class="budget-amount" style="font-size:11px">120 bags</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Recent Activity -->
+        <div class="card">
+          <div class="card-header"><div class="card-title">Recent Activity</div></div>
+          <div class="card-body">
+            <div class="timeline">
+              <div class="timeline-item">
+                <div class="timeline-dot gold">✦</div>
+                <div class="timeline-content">
+                  <div class="timeline-title">Inquiry approved — Kavya Iyer</div>
+                  <div class="timeline-time">10 min ago</div>
+                </div>
+              </div>
+              <div class="timeline-item">
+                <div class="timeline-dot">📋</div>
+                <div class="timeline-content">
+                  <div class="timeline-title">New inquiry from Priya Sharma</div>
+                  <div class="timeline-time">1 hour ago</div>
+                </div>
+              </div>
+              <div class="timeline-item">
+                <div class="timeline-dot">💰</div>
+                <div class="timeline-content">
+                  <div class="timeline-title">Payment ₹5L — Ashwood Project</div>
+                  <div class="timeline-time">3 hours ago</div>
+                </div>
+              </div>
+            </div>
+            <div style="margin-top:16px;padding-top:16px;border-top:1px solid var(--border)">
+              <button class="btn btn-outline" style="width:100%;justify-content:center;font-size:11px" onclick="showPage('page-home')">← Back to Home</button>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div><!-- /admin-grid -->
+
+  </div>
+</div><!-- /page-admin -->
+
+
+<!-- Toast Notification -->
+<div id="toast" style="
+  position:fixed;bottom:32px;left:50%;transform:translateX(-50%) translateY(80px);
+  background:var(--card-2);border:1px solid var(--gold);
+  padding:14px 28px;border-radius:var(--r);
+  font-size:13px;color:var(--white);
+  display:flex;align-items:center;gap:10px;
+  transition:transform .4s cubic-bezier(.4,0,.2,1);
+  z-index:9999;white-space:nowrap;
+">
+  <span style="color:var(--gold)">✦</span>
+  <span id="toast-msg">Inquiry submitted successfully!</span>
+</div>
+
+
+<script>
+  /* ── PAGE NAVIGATION ── */
+  function showPage(id) {
+    document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+    document.getElementById(id).classList.add('active');
+    window.scrollTo(0, 0);
+  }
+
+  /* ── AUTH TABS ── */
+  function switchTab(tab) {
+    document.querySelectorAll('.auth-tab').forEach((t, i) => {
+      t.classList.toggle('active', (i === 0 && tab === 'login') || (i === 1 && tab === 'register'));
+    });
+    document.getElementById('auth-login').classList.toggle('active', tab === 'login');
+    document.getElementById('auth-register').classList.toggle('active', tab === 'register');
+  }
+
+  /* ── ROLE SELECTOR ── */
+  function selectRole(el) {
+    el.parentElement.querySelectorAll('.role-option').forEach(r => r.classList.remove('selected'));
+    el.classList.add('selected');
+  }
+
+  /* ── LOGIN REDIRECT ── */
+  function handleLogin() {
+    const selected = document.querySelector('.role-option.selected .role-name');
+    if (selected && selected.textContent === 'Admin') {
+      showPage('page-admin');
+    } else {
+      showPage('page-client');
+    }
+  }
+
+  /* ── TOAST ── */
+  function showSuccessToast(msg) {
+    const toast = document.getElementById('toast');
+    document.getElementById('toast-msg').textContent = msg || 'Inquiry submitted! Admin will review soon.';
+    toast.style.transform = 'translateX(-50%) translateY(0)';
+    setTimeout(() => {
+      toast.style.transform = 'translateX(-50%) translateY(80px)';
+    }, 3500);
+  }
+
+  /* ── SIDEBAR ACTIVE LINKS ── */
+  document.querySelectorAll('.sidebar-link').forEach(link => {
+    link.addEventListener('click', function() {
+      if (!this.getAttribute('onclick')) {
+        this.closest('.sidebar').querySelectorAll('.sidebar-link').forEach(l => l.classList.remove('active'));
+        this.classList.add('active');
+      }
+    });
+  });
+
+  /* ── ADMIN NAV ACTIVE ── */
+  document.querySelectorAll('.admin-nav-item').forEach(item => {
+    item.addEventListener('click', function() {
+      document.querySelectorAll('.admin-nav-item').forEach(n => n.classList.remove('active'));
+      this.classList.add('active');
+    });
+  });
+</script>
+
+</body>
+</html>

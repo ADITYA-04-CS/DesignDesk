@@ -1,0 +1,322 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>DesignDesk — Project Portfolio</title>
+  <link
+    href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&family=Plus+Jakarta+Sans:ital,wght@0,300;0,400;0,500;1,300;1,400&display=swap"
+    rel="stylesheet" />
+  <link rel="stylesheet" href="style.css?v=1.1" />
+  <script src="html2pdf.bundle.min.js"></script>
+</head>
+
+<body>
+  <div class="mesh-bg"></div>
+
+  <nav class="home-nav">
+    <div class="logo" onclick="window.location.href='index.html'" style="cursor: pointer;">
+      <div class="logo-dot"></div>DesignDesk
+    </div>
+    <div class="home-nav-links">
+      <a href="index.html">Home</a>
+      <a href="client.html">Client Workspace</a>
+      <a href="designer.html">Designer Studio</a>
+    </div>
+    <div class="home-nav-actions">
+      <button class="btn btn-glass btn-sm" onclick="handleLogout()">Sign Out</button>
+    </div>
+  </nav>
+
+  <div id="page-Designer" class="page">
+    <div class="dash-layout">
+
+      <!-- Sidebar -->
+      <aside class="dash-sidebar">
+        <div class="sb-logo">
+          <div class="logo-dot"></div>DesignDesk
+        </div>
+        <div class="sb-section-label">My Studio</div>
+        <a href="designer.html" class="sb-link"><span class="sb-icon">⊞</span>Dashboard</a>
+        <a href="clients.html" class="sb-link"><span class="sb-icon">👥</span>My Clients</a>
+        <a href="projects.html" class="sb-link active"><span class="sb-icon">📐</span>Projects</a>
+        <a href="messages.html" class="sb-link"><span class="sb-icon">💬</span>Messages<span class="sb-badge sb-badge-msg" style="display:none">0</span></a>
+        <div class="sb-section-label">Manage</div>
+        <a href="inventory.html" class="sb-link"><span class="sb-icon">📦</span>Inventory</a>
+        <div class="sb-section-label">Account</div>
+        <a href="settings.html" class="sb-link"><span class="sb-icon">⚙</span>Settings</a>
+        <a href="index.html" class="sb-link"><span class="sb-icon">←</span>Home</a>
+        <a class="sb-link" onclick="handleLogout()" style="cursor:pointer"><span class="sb-icon">🚪</span>Logout</a>
+        
+        <div class="sb-user">
+          <div class="sb-user-row">
+            <div class="sb-avatar av-Designer" id="sb-avatar">P</div>
+            <div>
+              <div class="sb-user-name" id="sb-user-name">Loading...</div>
+              <div class="sb-user-role" id="sb-user-role">Designer</div>
+            </div>
+          </div>
+        </div>
+      </aside>
+
+      <!-- Main Content Area -->
+      <main class="dash-main">
+
+        <div class="dash-header">
+          <div>
+            <div class="dash-greeting">Manage active design pipelines and sliders 📐</div>
+            <div class="dash-title">Design Projects</div>
+          </div>
+          <div style="display:flex;gap:8px">
+            <button class="btn btn-primary btn-sm" onclick="showToast('Create a new project by approving client inquiries on the dashboard!')">+ New Project</button>
+          </div>
+        </div>
+
+        <!-- Master Project List -->
+        <div id="designer-projects-container" style="display: grid; grid-template-columns: repeat(auto-fill, minmax(360px, 1fr)); gap: 24px; margin-top: 24px;">
+          <div style="grid-column: 1/-1; text-align: center; padding: 60px 20px; color: var(--text-3);">
+            <div style="font-size: 32px; margin-bottom: 12px; animation: pulse 2s infinite;">📐</div>
+            <div style="font-weight: 500;">Loading Project Portfolio...</div>
+          </div>
+        </div>
+
+        <!-- Global Footer -->
+        <footer class="global-footer" style="margin-top: 80px;">
+          <div class="footer-grid">
+            <div class="footer-col">
+              <div style="display:flex; align-items:center; gap:8px;">
+                <div class="logo-dot"></div> <b style="font-family: var(--font-head); font-size: 18px; color: var(--text);">DesignDesk</b>
+              </div>
+              <p style="margin-top: 8px;">
+                A premium, high-fidelity collaborative platform connecting modern interior designers with clients.
+              </p>
+            </div>
+          </div>
+          <div class="footer-bottom">
+            <span>&copy; 2026 DesignDesk Inc. All rights reserved.</span>
+          </div>
+        </footer>
+
+      </main>
+    </div>
+  </div>
+
+  <div class="detail-overlay" id="overlay" onclick="closePanel()"></div>
+
+  <!-- GENERIC PROJECT PANEL (Slides over to allow detailed inspection from click) -->
+  <div class="detail-panel" id="project-panel">
+    <div class="detail-head">
+      <div>
+        <div class="detail-title" id="panel-title">Project Title</div>
+        <div class="detail-meta" id="panel-meta">Meta Info</div>
+      </div>
+      <div style="display:flex; align-items:center; gap:16px;">
+        <span class="badge badge-approved" id="panel-status-badge">Status</span>
+        <button class="close-btn" onclick="closePanel()">✕</button>
+      </div>
+    </div>
+
+    <div class="detail-body-wrapper">
+      <!-- Workspace Sidebar -->
+      <aside class="panel-sidebar">
+        <div class="panel-tab active" id="tab-btn-details" onclick="switchPanelTab('details')">
+          <span style="font-size: 18px;">📋</span> Project Details
+        </div>
+        <div class="panel-tab" id="tab-btn-layout" onclick="switchPanelTab('layout')">
+          <span style="font-size: 18px;">📐</span> Layout & Map
+        </div>
+        <div class="panel-tab" id="tab-btn-budget" onclick="switchPanelTab('budget')">
+          <span style="font-size: 18px;">💰</span> Financials
+        </div>
+        <div class="panel-tab" id="tab-btn-moodboards" onclick="switchPanelTab('moodboards')">
+          <span style="font-size: 18px;">🖼️</span> Moodboards
+        </div>
+        <div class="panel-tab" id="tab-btn-messages" onclick="switchPanelTab('messages')">
+          <span style="font-size: 18px;">💬</span> Workspace Chat
+        </div>
+        
+        <div style="margin-top: auto; padding: 20px; background: rgba(0,97,138,0.05); border-radius: 16px; border: 1px solid rgba(0,97,138,0.1);">
+          <div style="font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; color: var(--accent); margin-bottom: 8px;">Workspace Shortcut</div>
+          <p style="font-size: 12px; color: #4b5563; line-height: 1.5; margin-bottom: 12px;">This full-screen view allows you to manage all aspects of the project in one place.</p>
+          <button class="btn btn-primary btn-sm" style="width: 100%;" onclick="closePanel()">Done & Exit</button>
+        </div>
+      </aside>
+
+      <!-- Main Content Area -->
+      <main class="panel-tab-content-area">
+        
+        <!-- DETAILS TAB -->
+        <div id="tab-details" class="panel-tab-content active">
+          <div style="margin-bottom: 32px;">
+            <h3 style="font-size: 20px; font-weight: 700; margin-bottom: 8px;">Project Roadmap</h3>
+            <p style="color: var(--text-2); font-size: 14px;">Track major milestones and approval stages for this project.</p>
+          </div>
+          
+          <!-- Status Stepper -->
+          <div class="status-stepper" id="panel-stepper" style="margin-bottom: 40px; padding: 24px; background: rgba(0,0,0,0.02); border-radius: 16px;">
+            <!-- Injected via JS -->
+          </div>
+
+          <!-- Checklist Panel -->
+          <div class="task-checklist" style="border-radius: 16px; border: 1px solid rgba(0,0,0,0.05); padding: 32px; background: white; box-shadow: 0 4px 20px rgba(0,0,0,0.03);">
+            <div class="task-checklist-title" style="font-size: 15px; margin-bottom: 20px;">Detailed Milestones</div>
+            <div class="task-list" id="panel-milestones">
+              <!-- Injected via JS -->
+            </div>
+          </div>
+        </div>
+
+        <!-- BUDGET TAB -->
+        <div id="tab-budget" class="panel-tab-content">
+          <div style="margin-bottom: 32px;">
+            <h3 style="font-size: 20px; font-weight: 700; margin-bottom: 8px;">Financial Ledger</h3>
+            <p style="color: var(--text-2); font-size: 14px;">Monitor project budgets, expenses, and remaining balances.</p>
+          </div>
+          
+          <div style="display: flex; gap: 20px; margin-bottom: 32px;">
+            <div class="d-card glass" style="flex: 1; padding: 24px; border-radius: 16px; background: rgba(0,97,138,0.05); border-color: rgba(0,97,138,0.1);">
+              <div style="font-size: 12px; font-weight: 700; color: var(--accent); text-transform: uppercase; margin-bottom: 8px;">Total Budget</div>
+              <div id="budget-total" style="font-size: 32px; font-weight: 700; color: #111;">₹0</div>
+            </div>
+            <div class="d-card glass" style="flex: 1; padding: 24px; border-radius: 16px; background: rgba(228,121,17,0.05); border-color: rgba(228,121,17,0.1);">
+              <div style="font-size: 12px; font-weight: 700; color: var(--accent-warm); text-transform: uppercase; margin-bottom: 8px;">Total Spent</div>
+              <div id="budget-spent" style="font-size: 32px; font-weight: 700; color: #111;">₹0</div>
+            </div>
+            <div class="d-card glass" style="flex: 1; padding: 24px; border-radius: 16px; background: rgba(0,136,0,0.05); border-color: rgba(0,136,0,0.1);">
+              <div style="font-size: 12px; font-weight: 700; color: #008800; text-transform: uppercase; margin-bottom: 8px;">Remaining</div>
+              <div id="budget-remaining" style="font-size: 32px; font-weight: 700; color: #111;">₹0</div>
+            </div>
+          </div>
+          
+          <div style="display: grid; grid-template-columns: 1fr 350px; gap: 32px;">
+            <div>
+              <h4 style="font-size: 16px; font-weight: 700; margin-bottom: 16px;">Expense History</h4>
+              <div id="expense-list" style="display: flex; flex-direction: column; gap: 12px;">
+                <!-- Injected via JS -->
+              </div>
+            </div>
+            
+            <div class="d-card glass" style="padding: 24px; border-radius: 16px; border: 1px solid rgba(0,0,0,0.05); background: white;">
+              <h4 style="font-size: 16px; font-weight: 700; margin-bottom: 16px;">Log New Expense</h4>
+              <div style="display: flex; flex-direction: column; gap: 16px;">
+                <div class="field">
+                  <label style="font-size: 12px; margin-bottom: 6px;">Description</label>
+                  <input type="text" id="exp-desc" placeholder="e.g. Teak Wood Panels" style="width: 100%;" />
+                </div>
+                <div class="field">
+                  <label style="font-size: 12px; margin-bottom: 6px;">Category</label>
+                  <select id="exp-category" style="width: 100%;">
+                    <option>Material</option>
+                    <option>Labor</option>
+                    <option>Installation</option>
+                    <option>Other</option>
+                  </select>
+                </div>
+                <div class="field">
+                  <label style="font-size: 12px; margin-bottom: 6px;">Amount (₹)</label>
+                  <input type="text" id="exp-amount" placeholder="e.g. 25,000" style="width: 100%;" />
+                </div>
+                <button class="btn btn-primary" style="width: 100%; margin-top: 8px;" onclick="addExpense()">Add Transaction</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- LAYOUT TAB -->
+        <div id="tab-layout" class="panel-tab-content">
+          <div style="margin-bottom: 32px; display: flex; justify-content: space-between; align-items: flex-end;">
+            <div>
+              <h3 style="font-size: 20px; font-weight: 700; margin-bottom: 8px;">Layout & Architectural Design</h3>
+              <p style="color: var(--text-2); font-size: 14px;">Review and update project floor plans and technical dimensions.</p>
+            </div>
+            <button id="ai-generate-btn" class="btn btn-warm" onclick="generateAILayout()">✨ Generate Plan with AI</button>
+          </div>
+          
+          <div style="display: grid; grid-template-columns: 1fr 350px; gap: 32px;">
+            <div id="layout-preview-container" style="background: #f9fafb; border: 1px dashed #d1d5db; border-radius: 16px; display: flex; flex-direction: column; align-items: center; justify-content: center; min-height: 400px; padding: 40px; position: relative;">
+               <div id="layout-empty-state" style="text-align: center;">
+                 <div style="font-size: 48px; margin-bottom: 16px;">📐</div>
+                 <h4 style="font-size: 16px; font-weight: 600; margin-bottom: 8px;">No Layout Map Uploaded</h4>
+                 <p style="font-size: 13px; color: var(--text-2); max-width: 250px;">Upload a manual draft or use our AI to generate a starting floor plan.</p>
+               </div>
+               <img id="layout-image-preview" src="" style="max-width: 100%; border-radius: 12px; box-shadow: 0 10px 30px rgba(0,0,0,0.1); display: none;">
+               <div id="layout-dimensions-display" style="margin-top: 24px; width: 100%; background: white; padding: 20px; border-radius: 12px; border: 1px solid rgba(0,0,0,0.05); font-size: 14px; white-space: pre-wrap; display: none;"></div>
+               <div id="layout-status-badge" class="badge badge-progress" style="position: absolute; top: 20px; right: 20px; font-size: 12px; padding: 6px 12px;">Drafting</div>
+            </div>
+
+            <div class="d-card glass" style="padding: 24px; border-radius: 16px; border: 1px solid rgba(0,0,0,0.05); background: white;">
+              <h4 style="font-size: 16px; font-weight: 700; margin-bottom: 20px;">Upload & Update</h4>
+              <div style="display: flex; flex-direction: column; gap: 20px;">
+                <div class="field">
+                  <label style="font-size: 12px; margin-bottom: 8px;">Select Floor Plan Image</label>
+                  <input type="file" id="layout-file" accept="image/*" style="width: 100%;" />
+                </div>
+                <div class="field">
+                  <label style="font-size: 12px; margin-bottom: 8px;">Dimensions & Technical Notes</label>
+                  <textarea id="layout-dimensions" rows="6" placeholder="e.g. 15' x 20' area with oak flooring..." style="width: 100%;"></textarea>
+                </div>
+                <button class="btn btn-primary" style="width: 100%;" onclick="uploadLayout()">Sync with Workspace</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- MOODBOARDS TAB -->
+        <div id="tab-moodboards" class="panel-tab-content">
+          <div style="margin-bottom: 32px; display: flex; justify-content: space-between; align-items: flex-end;">
+            <div>
+              <h3 style="font-size: 20px; font-weight: 700; margin-bottom: 8px;">Project Inspiration & Assets</h3>
+              <p style="color: var(--text-2); font-size: 14px;">A collaborative gallery for material swatches, lighting ideas, and inspiration.</p>
+            </div>
+            <label class="btn btn-primary" style="cursor: pointer; padding: 12px 24px;">
+              + Upload Inspiration
+              <input type="file" id="file-upload-input" style="display: none;" onchange="handleFileUpload(event)">
+            </label>
+          </div>
+          
+          <div id="panel-moodboards-grid" style="display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 24px;">
+            <!-- Files injected here -->
+          </div>
+        </div>
+
+        <!-- MESSAGES TAB -->
+        <div id="tab-messages" class="panel-tab-content" style="height: 100%; display: flex; flex-direction: column; max-width: 900px;">
+          <div style="margin-bottom: 24px;">
+            <h3 style="font-size: 20px; font-weight: 700; margin-bottom: 8px;">Direct Workspace Communication</h3>
+            <p style="color: var(--text-2); font-size: 14px;">Chat directly with the client regarding this specific project.</p>
+          </div>
+          
+          <div class="detail-chat" id="chat-messages-container" style="flex: 1; min-height: 400px; max-height: 60vh; background: #f9fafb; border: 1px solid rgba(0,0,0,0.05); border-radius: 20px; padding: 32px; overflow-y: auto; margin-bottom: 24px;">
+            <!-- Messages injected here -->
+          </div>
+
+          <div style="background: white; border: 1px solid rgba(0,0,0,0.08); border-radius: 24px; padding: 8px 12px; display: flex; gap: 12px; align-items: center; box-shadow: 0 4px 20px rgba(0,0,0,0.04);">
+            <input type="text" id="chat-input-dynamic" placeholder="Type a message to the client..." onkeydown="if(event.key==='Enter')sendMsgDynamic()" style="flex: 1; border: none; padding: 12px 16px; font-size: 15px; outline: none;" />
+            <button class="btn btn-primary btn-icon" onclick="sendMsgDynamic()" style="width: 48px; height: 48px; border-radius: 50%; display: flex; align-items: center; justify-content: center; flex-shrink: 0; box-shadow: 0 4px 12px rgba(0,97,138,0.25);">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" style="margin-left: -2px;"><line x1="22" y1="2" x2="11" y2="13"></line><polygon points="22 2 15 22 11 13 2 9 22 2"></polygon></svg>
+            </button>
+          </div>
+        </div>
+
+      </main>
+    </div>
+  </div>
+
+  <div id="toast" style="
+    position:fixed;bottom:28px;left:50%;
+    transform:translateX(-50%) translateY(80px);
+    background:rgba(255,255,255,.6);
+    backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);
+    border:1px solid rgba(255,255,255,.8);
+    padding:13px 24px;border-radius:var(--r-pill);
+    font-size:14px;font-weight:500;color:var(--text);
+    box-shadow:0 8px 32px rgba(80,40,120,.2);
+    transition:transform .4s cubic-bezier(.4,0,.2,1);
+    z-index:9999;white-space:nowrap;
+  ">🎉 <span id="toast-msg">Done!</span></div>
+
+  <script src="script.js?v=1.4"></script>
+</body>
+
+</html>

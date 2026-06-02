@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>DesignDesk — Sign In</title>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&family=Plus+Jakarta+Sans:ital,wght@0,300;0,400;0,500;1,300;1,400&display=swap" rel="stylesheet"/>
+<link rel="stylesheet" href="style.css?v=1.1"/>
+</head>
+<body>
+<div class="mesh-bg"></div>
+
+<nav class="home-nav">
+  <div class="logo" onclick="showPage('page-home')" style="cursor: pointer;">
+    <div class="logo-dot"></div>DesignDesk
+  </div>
+  <div class="home-nav-links">
+    <a onclick="showPage('page-home')">Home</a>
+    <a onclick="showPage('page-client')">Client Workspace</a>
+    <a onclick="showPage('page-designer')">Designer Studio</a>
+    <a onclick="scrollToAboutUs()">About Us</a>
+  </div>
+  <div class="home-nav-actions" id="navbar-actions">
+    <button class="btn btn-glass btn-sm" onclick="showPage('page-auth')">Sign In</button>
+  </div>
+</nav>
+
+<div id="page-auth" class="page">
+<div class="auth-page">
+  <div class="auth-card glass-strong">
+
+    <div style="margin-bottom:8px">
+      <a class="back-btn" onclick="showPage('page-home')">← Back to home</a>
+    </div>
+
+    <div class="auth-logo">
+      <div class="logo" style="justify-content:center">
+        <div class="logo-dot"></div>DesignDesk
+      </div>
+      <p>Sign in to your workspace</p>
+    </div>
+
+    <div class="auth-tabs">
+      <div class="auth-tab active" onclick="authTab('login')">Sign In</div>
+      <div class="auth-tab" onclick="authTab('register')">Register</div>
+    </div>
+
+    <!-- LOGIN -->
+    <div id="auth-login" class="auth-form active">
+      <div class="field">
+        <label>Email</label>
+        <input type="email" id="login-email" placeholder="you@email.com"/>
+      </div>
+      <div class="field">
+        <label>Password</label>
+        <input type="password" id="login-password" placeholder="••••••••"/>
+      </div>
+      <button class="btn btn-primary" style="width:100%;padding:13px" onclick="handleLogin()">Sign In →</button>
+      <!-- Removed New here? link -->
+    </div>
+
+    <!-- REGISTER -->
+    <div id="auth-register" class="auth-form">
+      <div class="role-grid">
+        <div class="role-card selected" onclick="selectRole(this)">
+          <span class="role-emoji">🎨</span>
+          <div class="role-name">Designer</div>
+          <div class="role-desc">Manage Studio</div>
+        </div>
+        <div class="role-card" onclick="selectRole(this)">
+          <span class="role-emoji">👤</span>
+          <div class="role-name">Client</div>
+          <div class="role-desc">Hire Designer</div>
+        </div>
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
+        <div class="field"><label>First Name</label><input id="reg-fname" placeholder="Aditya"/></div>
+        <div class="field"><label>Last Name</label><input id="reg-lname" placeholder="Jangouda"/></div>
+      </div>
+      <div class="field"><label>Email</label><input type="email" id="reg-email" placeholder="you@email.com"/></div>
+      <div class="field"><label>Phone</label><input type="tel" id="reg-phone" placeholder="+91 98765 43210"/></div>
+      <div class="field"><label>Password</label><input type="password" id="reg-password" placeholder="Min. 8 characters"/></div>
+      <button class="btn btn-primary" style="width:100%;padding:13px" onclick="handleRegister()">Create Account →</button>
+      <div class="auth-note">Already have one? <a onclick="authTab('login')">Sign in</a></div>
+    </div>
+
+  </div>
+</div>
+
+  <!-- Global Footer -->
+  <footer class="global-footer">
+    <div class="footer-grid">
+      <div class="footer-col">
+        <div style="display:flex; align-items:center; gap:8px;">
+          <div class="logo-dot"></div> <b style="font-family: var(--font-head); font-size: 18px; color: var(--text);">DesignDesk</b>
+        </div>
+        <p style="margin-top: 8px;">
+          A premium, high-fidelity collaborative platform connecting modern interior designers with clients. Streamlining mood boards, tracking milestones, and delivering spectacular living spaces.
+        </p>
+      </div>
+      <div class="footer-col">
+        <h3>Services</h3>
+        <ul class="footer-links">
+          <li><a onclick="showPage('page-client')">Residential Design</a></li>
+          <li><a onclick="showPage('page-client')">Commercial Spaces</a></li>
+          <li><a onclick="showPage('page-client')">Visual Moodboards</a></li>
+          <li><a onclick="showPage('page-client')">Material Sourcing</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h3>Platform</h3>
+        <ul class="footer-links footer-platform-links">
+          <li><a onclick="showPage('page-home')">Home Page</a></li>
+          <li><a onclick="showPage('page-client')">Client Portal</a></li>
+          <li><a onclick="showPage('page-designer')">Designer Studio</a></li>
+          <li><a onclick="showPage('page-auth')">Sign In / Join</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h3>Newsletter</h3>
+        <p>Subscribe to receive modern interior inspiration, trends, and platform updates.</p>
+        <div class="newsletter-form" style="margin-top: 8px;">
+          <input type="email" placeholder="Enter your email" aria-label="Email Address" />
+          <button class="btn btn-primary btn-sm" onclick="showToast('Thank you for subscribing!')">Join</button>
+        </div>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <span>&copy; 2026 DesignDesk Inc. All rights reserved.</span>
+      <div class="footer-socials">
+        <a title="Pinterest">📌</a>
+        <a title="Instagram">📸</a>
+        <a title="Twitter">🐦</a>
+        <a title="LinkedIn">💼</a>
+      </div>
+    </div>
+  </footer>
+
+</div><!-- /page-auth -->
+
+<script src="script.js?v=1.4"></script>
+</body>
+</html>

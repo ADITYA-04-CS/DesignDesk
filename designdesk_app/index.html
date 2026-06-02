@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<meta name="description" content="DesignDesk — A premium, high-fidelity collaborative platform connecting modern interior designers with clients. Streamlining mood boards, tracking milestones, and delivering spectacular living spaces.">
+<title>DesignDesk — Main</title>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&family=Plus+Jakarta+Sans:ital,wght@0,300;0,400;0,500;1,300;1,400&display=swap" rel="stylesheet"/>
+<link rel="stylesheet" href="style.css?v=1.1"/>
+</head>
+<body>
+<div class="mesh-bg"></div>
+<div id="page-home" class="page active">
+<div class="home-page">
+
+  <nav class="home-nav">
+    <div class="logo" onclick="showPage('page-home')" style="cursor: pointer;">
+      <div class="logo-dot"></div>DesignDesk
+    </div>
+    <div class="home-nav-links">
+      <a onclick="showPage('page-home')">Home</a>
+      <a onclick="showPage('page-client')">Client Workspace</a>
+      <a onclick="showPage('page-designer')">Designer Studio</a>
+      <a onclick="scrollToAboutUs()">About Us</a>
+    </div>
+    <div class="home-nav-actions" id="navbar-actions">
+      <button class="btn btn-glass btn-sm" onclick="showPage('page-auth')">Sign In</button>
+    </div>
+  </nav>
+
+  <section class="hero-section">
+    <div class="hero-pill">
+      <div class="hero-pill-dot"></div>
+      Tailored Interior Design Collaboration
+    </div>
+    <h1 class="hero-h1">Your Space,<br/><span class="grad">Designed</span> Together.</h1>
+    <p class="hero-sub">Connect clients and designers one‑to‑one, share ideas, track milestones, and bring beautiful interiors to life.</p>
+    <div class="hero-actions">
+      <button class="btn btn-primary" style="font-size:14px;padding:13px 28px" onclick="showPage('page-auth')">Get Started</button>
+      <button class="btn btn-glass" style="font-size:14px;padding:13px 28px" onclick="showPage('page-client')">Explore Client View</button>
+    </div>
+  </section>
+
+  <section class="features-section" style="padding: 20px 40px;">
+    <div class="home-features">
+      <div class="feat-card glass">
+        <div class="feat-icon feat-icon-1">🎨</div>
+        <div class="feat-title">Mood Boards</div>
+        <div class="feat-desc">Create and share visual mood boards to capture style, colors, and inspiration.</div>
+      </div>
+      <div class="feat-card glass">
+        <div class="feat-icon feat-icon-2">🛋️</div>
+        <div class="feat-title">Material Selection</div>
+        <div class="feat-desc">Choose fabrics, finishes, and furnishings with real‑time samples and pricing.</div>
+      </div>
+      <div class="feat-card glass">
+        <div class="feat-icon feat-icon-3">📅</div>
+        <div class="feat-title">Project Timeline</div>
+        <div class="feat-desc">Track milestones, approvals, and delivery dates in a collaborative timeline.</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- How It Works Section -->
+  <section class="how-works-section" style="padding: 80px 40px; margin-top: 40px; border-top: 1px solid rgba(0,0,0,0.04); border-bottom: 1px solid rgba(0,0,0,0.04);">
+    <div style="max-width: 1100px; margin: 0 auto; text-align: center;">
+      <div class="hero-pill" style="margin: 0 auto 20px;">
+        <div class="hero-pill-dot" style="background: var(--accent-warm);"></div>
+        The Workflow
+      </div>
+      <h2 style="font-family: var(--font-head); font-size: 36px; font-weight: 700; color: var(--text); margin-bottom: 48px; letter-spacing: -0.02em;">How DesignDesk Works</h2>
+      
+      <div class="how-it-works-grid">
+        <div class="glass" style="padding: 24px; border-radius: 12px; border: 1px solid rgba(255,255,255,0.25);">
+          <div style="font-size: 32px; margin-bottom: 16px;">💬</div>
+          <h4 style="font-family: var(--font-head); font-size: 16px; font-weight: 700; margin-bottom: 8px; color: #111;">1. Submit Inquiry</h4>
+          <p style="font-size: 13px; color: var(--text-2); line-height: 1.6;">Clients send their workspace vision, room preferences, and budgets directly to the design team.</p>
+        </div>
+        <div class="glass" style="padding: 24px; border-radius: 12px; border: 1px solid rgba(255,255,255,0.25);">
+          <div style="font-size: 32px; margin-bottom: 16px;">📐</div>
+          <h4 style="font-family: var(--font-head); font-size: 16px; font-weight: 700; margin-bottom: 8px; color: #111;">2. Review & Approve</h4>
+          <p style="font-size: 13px; color: var(--text-2); line-height: 1.6;">The Designer approves the inquiry and instantiates a customized workspace for the client.</p>
+        </div>
+        <div class="glass" style="padding: 24px; border-radius: 12px; border: 1px solid rgba(255,255,255,0.25);">
+          <div style="font-size: 32px; margin-bottom: 16px;">🖼️</div>
+          <h4 style="font-family: var(--font-head); font-size: 16px; font-weight: 700; margin-bottom: 8px; color: #111;">3. Share Concepts</h4>
+          <p style="font-size: 13px; color: var(--text-2); line-height: 1.6;">Designers create moodboards and material selections. Clients approve elements in real-time.</p>
+        </div>
+        <div class="glass" style="padding: 24px; border-radius: 12px; border: 1px solid rgba(255,255,255,0.25);">
+          <div style="font-size: 32px; margin-bottom: 16px;">🔑</div>
+          <h4 style="font-family: var(--font-head); font-size: 16px; font-weight: 700; margin-bottom: 8px; color: #111;">4. Completion</h4>
+          <p style="font-size: 13px; color: var(--text-2); line-height: 1.6;">Milestones are achieved, final invoices are cleared, and the physical transformation is complete!</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Global Footer -->
+  <footer class="global-footer">
+    <div class="footer-grid">
+      <div class="footer-col">
+        <div style="display:flex; align-items:center; gap:8px;">
+          <div class="logo-dot"></div> <b style="font-family: var(--font-head); font-size: 18px; color: var(--text);">DesignDesk</b>
+        </div>
+        <p style="margin-top: 8px;">
+          A premium, high-fidelity collaborative platform connecting modern interior designers with clients. Streamlining mood boards, tracking milestones, and delivering spectacular living spaces.
+        </p>
+      </div>
+      <div class="footer-col">
+        <h3>Services</h3>
+        <ul class="footer-links">
+          <li><a onclick="showPage('page-client')">Residential Design</a></li>
+          <li><a onclick="showPage('page-client')">Commercial Spaces</a></li>
+          <li><a onclick="showPage('page-client')">Visual Moodboards</a></li>
+          <li><a onclick="showPage('page-client')">Material Sourcing</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h3>Platform</h3>
+        <ul class="footer-links footer-platform-links">
+          <li><a onclick="showPage('page-home')">Home Page</a></li>
+          <li><a onclick="showPage('page-client')">Client Portal</a></li>
+          <li><a onclick="showPage('page-designer')">Designer Studio</a></li>
+          <li><a onclick="showPage('page-auth')">Sign In / Join</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h3>Newsletter</h3>
+        <p>Subscribe to receive modern interior inspiration, trends, and platform updates.</p>
+        <div class="newsletter-form" style="margin-top: 8px;">
+          <input type="email" placeholder="Enter your email" aria-label="Email Address" />
+          <button class="btn btn-primary btn-sm" onclick="showToast('Thank you for subscribing!')">Join</button>
+        </div>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <span>&copy; 2026 DesignDesk Inc. All rights reserved.</span>
+      <div class="footer-socials">
+        <a title="Pinterest">📌</a>
+        <a title="Instagram">📸</a>
+        <a title="Twitter">🐦</a>
+        <a title="LinkedIn">💼</a>
+      </div>
+    </div>
+  </footer>
+
+</div>
+</div><!-- /page-home -->
+
+<script src="script.js?v=1.4"></script>
+</body>
+</html>

@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>DesignDesk — Material Sourcing & Inventory</title>
+  <link
+    href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&family=Plus+Jakarta+Sans:ital,wght@0,300;0,400;0,500;1,300;1,400&display=swap"
+    rel="stylesheet" />
+  <link rel="stylesheet" href="style.css?v=1.1" />
+</head>
+
+<body>
+  <div class="mesh-bg"></div>
+
+  <nav class="home-nav">
+    <div class="logo" onclick="window.location.href='index.html'" style="cursor: pointer;">
+      <div class="logo-dot"></div>DesignDesk
+    </div>
+    <div class="home-nav-links">
+      <a href="index.html">Home</a>
+      <a href="client.html">Client Workspace</a>
+      <a href="designer.html">Designer Studio</a>
+    </div>
+    <div class="home-nav-actions">
+      <button class="btn btn-glass btn-sm" onclick="handleLogout()">Sign Out</button>
+    </div>
+  </nav>
+
+  <div id="page-Designer" class="page">
+    <div class="dash-layout">
+
+      <!-- Sidebar -->
+      <aside class="dash-sidebar">
+        <div class="sb-logo">
+          <div class="logo-dot"></div>DesignDesk
+        </div>
+        <div class="sb-section-label">My Studio</div>
+        <a href="designer.html" class="sb-link"><span class="sb-icon">⊞</span>Dashboard</a>
+        <a href="clients.html" class="sb-link"><span class="sb-icon">👥</span>My Clients</a>
+        <a href="projects.html" class="sb-link"><span class="sb-icon">📐</span>Projects</a>
+        <a href="messages.html" class="sb-link"><span class="sb-icon">💬</span>Messages<span class="sb-badge sb-badge-msg" style="display:none">0</span></a>
+        <div class="sb-section-label">Manage</div>
+        <a href="inventory.html" class="sb-link active"><span class="sb-icon">📦</span>Inventory</a>
+        <div class="sb-section-label">Account</div>
+        <a href="settings.html" class="sb-link"><span class="sb-icon">⚙</span>Settings</a>
+        <a href="index.html" class="sb-link"><span class="sb-icon">←</span>Home</a>
+        <a class="sb-link" onclick="handleLogout()" style="cursor:pointer"><span class="sb-icon">🚪</span>Logout</a>
+        
+        <div class="sb-user">
+          <div class="sb-user-row">
+            <div class="sb-avatar av-Designer" id="sb-avatar">P</div>
+            <div>
+              <div class="sb-user-name" id="sb-user-name">Loading...</div>
+              <div class="sb-user-role" id="sb-user-role">Designer</div>
+            </div>
+          </div>
+        </div>
+      </aside>
+
+      <!-- Main Content Area -->
+      <main class="dash-main">
+
+        <div class="dash-header">
+          <div>
+            <div class="dash-greeting">Manage stock supplies, woodworks, and accessories 📦</div>
+            <div class="dash-title">Material Inventory</div>
+          </div>
+        </div>
+
+        <div class="content-grid" style="grid-template-columns: 1fr 1.8fr; gap: 24px; margin-top: 24px;">
+          
+          <!-- Left side: Log Material -->
+          <div>
+            <div class="d-card glass" style="padding: 24px; position: sticky; top: 100px;">
+              <h3 style="font-size: 18px; font-weight: 600; margin-bottom: 20px;">Add New Material</h3>
+              <div style="display: flex; flex-direction: column; gap: 16px;">
+                <div class="field">
+                  <label>Material Name</label>
+                  <input type="text" id="inv-name" placeholder="e.g. Italian Marble Slabs" style="width:100%; box-sizing:border-box;">
+                </div>
+                <div class="field">
+                  <label>Associate Client Project</label>
+                  <select id="inv-project-select" style="width:100%; box-sizing:border-box; height: 42px; border-radius: 8px; border: 1px solid rgba(0,0,0,0.1); padding: 0 12px; font-size: 14px;">
+                    <option value="">🏠 Global Studio Stock</option>
+                  </select>
+                </div>
+                <div style="display: flex; gap: 12px;">
+                  <div class="field" style="flex: 1;">
+                    <label>In-Stock Quantity</label>
+                    <input type="number" id="inv-qty" placeholder="e.g. 150" style="width:100%; box-sizing:border-box;">
+                  </div>
+                  <div class="field" style="flex: 1;">
+                    <label>Measurement Unit</label>
+                    <input type="text" id="inv-unit" value="sqft" placeholder="e.g. sqft" style="width:100%; box-sizing:border-box;">
+                  </div>
+                  <div class="field" style="flex: 1;">
+                    <label>Unit Price (₹)</label>
+                    <input type="number" id="inv-price" placeholder="e.g. 250" style="width:100%; box-sizing:border-box;">
+                  </div>
+                </div>
+                <button class="btn btn-primary" onclick="addInventoryItem()" style="padding: 12px; font-weight: 600; width:100%;">Add Item to Ledger →</button>
+              </div>
+            </div>
+          </div>
+          
+          <!-- Right side: Ledger List -->
+          <div>
+            <div class="d-card glass" style="padding: 24px; display: flex; flex-direction: column;">
+              <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+                <h3 style="font-size: 18px; font-weight: 600;">Current Material Stock</h3>
+                <span class="badge badge-revision" id="inv-low-badge" style="display:none;">0 low</span>
+              </div>
+              
+              <!-- Ledger grid container -->
+              <div id="inventory-list-container" style="display: grid; grid-template-columns: 1fr; gap: 12px;">
+                <div style="text-align: center; color: var(--text-3); padding: 40px;">
+                  <div style="font-size: 32px; margin-bottom: 12px; animation: pulse 2s infinite;">📦</div>
+                  <div style="font-weight: 500;">Loading Ledger Stock...</div>
+                </div>
+              </div>
+
+              <div class="d-card-foot" id="inventory-footer" style="padding-top: 16px; border-top: 1px solid rgba(0,0,0,0.05); display: none; justify-content: center; align-items: center; margin-top: 16px;">
+                <button class="btn btn-glass btn-sm" id="toggle-all-inventory-btn" onclick="toggleAllInventoryView()" style="font-size: 12px; padding: 6px 16px; border-radius: 8px; width: 100%; font-weight: 600;">View All Materials</button>
+              </div>
+            </div>
+          </div>
+          
+        </div>
+
+      </main>
+    </div>
+  </div>
+
+  <div id="toast" style="
+    position:fixed;bottom:28px;left:50%;
+    transform:translateX(-50%) translateY(80px);
+    background:rgba(255,255,255,.6);
+    backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);
+    border:1px solid rgba(255,255,255,.8);
+    padding:13px 24px;border-radius:var(--r-pill);
+    font-size:14px;font-weight:500;color:var(--text);
+    box-shadow:0 8px 32px rgba(80,40,120,.2);
+    transition:transform .4s cubic-bezier(.4,0,.2,1);
+    z-index:9999;white-space:nowrap;
+  ">🎉 <span id="toast-msg">Done!</span></div>
+
+  <script src="script.js?v=1.4"></script>
+</body>
+
+</html>

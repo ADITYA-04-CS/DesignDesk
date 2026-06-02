@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<meta name="description" content="About DesignDesk – a premium, high-fidelity collaborative workspace connecting modern interior designers with clients.">
+<title>About Us – DesignDesk</title>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&family=Plus+Jakarta+Sans:ital,wght@0,300;0,400;0,500;1,300;1,400&display=swap" rel="stylesheet"/>
+<link rel="stylesheet" href="style.css?v=1.1"/>
+</head>
+<body>
+<div class="mesh-bg"></div>
+
+<div id="page-about" class="page active">
+  <div class="home-page" style="min-height: 100vh; display: flex; flex-direction: column; justify-content: space-between;">
+    
+    <!-- Top Navbar -->
+    <nav class="home-nav">
+      <div class="logo" onclick="showPage('page-home')" style="cursor: pointer;">
+        <div class="logo-dot"></div>DesignDesk
+      </div>
+      <div class="home-nav-links">
+        <a onclick="showPage('page-home')">Home</a>
+        <a onclick="showPage('page-client')">Client Workspace</a>
+        <a onclick="showPage('page-designer')">Designer Studio</a>
+        <a onclick="scrollToAboutUs()">About Us</a>
+      </div>
+      <div class="home-nav-actions" id="navbar-actions">
+        <button class="btn btn-glass btn-sm" onclick="showPage('page-auth')">Sign In</button>
+      </div>
+    </nav>
+
+    <!-- Main Content Area -->
+    <main style="flex: 1; padding: 120px 40px 80px; display: flex; flex-direction: column; align-items: center; justify-content: center; max-width: 1200px; margin: 0 auto; text-align: center; width: 100%;">
+      
+      <div class="hero-pill" style="margin-bottom: 24px; animation: fadeInUp 0.6s ease both;">
+        <div class="hero-pill-dot"></div>
+        About Our Platform
+      </div>
+      
+      <h1 style="font-family: var(--font-head); font-size: 42px; font-weight: 700; color: var(--text); margin-bottom: 24px; letter-spacing: -0.02em; max-width: 800px; line-height: 1.2; animation: fadeInUp 0.7s ease both 0.1s;">
+        Bridging the Gap Between Interior Vision & Real-world Execution
+      </h1>
+      
+      <p style="font-size: 16px; line-height: 1.8; color: var(--text-2); max-width: 800px; margin: 0 auto 54px; animation: fadeInUp 0.8s ease both 0.2s;">
+        DesignDesk is a premium collaborative workspace designed specifically for modern interior design studios and their clients. We simplify the entire lifecycle from initial floorplans and visual moodboards to material sourcing, real-time feedback, and secure project tracking. 
+      </p>
+
+      <div class="about-cards-grid">
+        <div class="glass" style="padding: 40px 28px; border-radius: 16px; border: 1px solid rgba(255,255,255,0.45); background: rgba(255,255,255,0.45); box-shadow: 0 12px 40px rgba(80,40,120,0.04); transition: transform 0.3s ease;">
+          <h3 style="font-family: var(--font-head); font-size: 20px; font-weight: 700; margin-bottom: 14px; color: var(--accent);">Our Vision</h3>
+          <p style="font-size: 14px; color: var(--text-2); line-height: 1.6;">To empower clients and designers to co-create beautiful, customized spaces with seamless, real-time digital collaboration from anywhere in the world.</p>
+        </div>
+        <div class="glass" style="padding: 40px 28px; border-radius: 16px; border: 1px solid rgba(255,255,255,0.45); background: rgba(255,255,255,0.45); box-shadow: 0 12px 40px rgba(80,40,120,0.04); transition: transform 0.3s ease;">
+          <h3 style="font-family: var(--font-head); font-size: 20px; font-weight: 700; margin-bottom: 14px; color: var(--accent-warm);">Our Mission</h3>
+          <p style="font-size: 14px; color: var(--text-2); line-height: 1.6;">Eliminate structural miscommunications and budgeting surprises through transparent cost itemizations, client approvals, and direct status update workflows.</p>
+        </div>
+        <div class="glass" style="padding: 40px 28px; border-radius: 16px; border: 1px solid rgba(255,255,255,0.45); background: rgba(255,255,255,0.45); box-shadow: 0 12px 40px rgba(80,40,120,0.04); transition: transform 0.3s ease;">
+          <h3 style="font-family: var(--font-head); font-size: 20px; font-weight: 700; margin-bottom: 14px; color: var(--accent-2);">Our Quality</h3>
+          <p style="font-size: 14px; color: var(--text-2); line-height: 1.6;">Engineered with responsive modern design practices, gorgeous typography, bold contrast hierarchies, and high-fidelity transitions that feel exceptionally premium.</p>
+        </div>
+      </div>
+
+    </main>
+
+    <!-- Global Footer -->
+    <footer class="global-footer">
+      <div class="footer-grid">
+        <div class="footer-col">
+          <div style="display:flex; align-items:center; gap:8px;">
+            <div class="logo-dot"></div> <b style="font-family: var(--font-head); font-size: 18px; color: var(--text);">DesignDesk</b>
+          </div>
+          <p style="margin-top: 8px;">
+            A premium, high-fidelity collaborative platform connecting modern interior designers with clients. Streamlining mood boards, tracking milestones, and delivering spectacular living spaces.
+          </p>
+        </div>
+        <div class="footer-col">
+          <h3>Services</h3>
+          <ul class="footer-links">
+            <li><a onclick="showPage('page-client')">Residential Design</a></li>
+            <li><a onclick="showPage('page-client')">Commercial Spaces</a></li>
+            <li><a onclick="showPage('page-client')">Visual Moodboards</a></li>
+            <li><a onclick="showPage('page-client')">Material Sourcing</a></li>
+          </ul>
+        </div>
+        <div class="footer-col">
+          <h3>Platform</h3>
+          <ul class="footer-links footer-platform-links">
+            <li><a onclick="showPage('page-home')">Home Page</a></li>
+            <li><a onclick="showPage('page-client')">Client Portal</a></li>
+            <li><a onclick="showPage('page-designer')">Designer Studio</a></li>
+            <li><a onclick="showPage('page-auth')">Sign In / Join</a></li>
+          </ul>
+        </div>
+        <div class="footer-col">
+          <h3>Newsletter</h3>
+          <p>Subscribe to receive modern interior inspiration, trends, and platform updates.</p>
+          <div class="newsletter-form" style="margin-top: 8px;">
+            <input type="email" placeholder="Enter your email" aria-label="Email Address" />
+            <button class="btn btn-primary btn-sm" onclick="showToast('Thank you for subscribing!')">Join</button>
+          </div>
+        </div>
+      </div>
+      <div class="footer-bottom">
+        <span>&copy; 2026 DesignDesk Inc. All rights reserved.</span>
+        <div class="footer-socials">
+          <a title="Pinterest">📌</a>
+          <a title="Instagram">📸</a>
+          <a title="Twitter">🐦</a>
+          <a title="LinkedIn">💼</a>
+        </div>
+      </div>
+    </footer>
+
+  </div>
+</div>
+
+<script src="script.js?v=1.4"></script>
+</body>
+</html>

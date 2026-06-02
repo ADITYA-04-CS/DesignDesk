@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>DesignDesk — Studio Financials & Reports</title>
+  <link
+    href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&family=Plus+Jakarta+Sans:ital,wght@0,300;0,400;0,500;1,300;1,400&display=swap"
+    rel="stylesheet" />
+  <link rel="stylesheet" href="style.css?v=1.1" />
+  <script src="html2pdf.bundle.min.js"></script>
+</head>
+
+<body>
+  <div class="mesh-bg"></div>
+
+  <nav class="home-nav">
+    <div class="logo" onclick="window.location.href='index.html'" style="cursor: pointer;">
+      <div class="logo-dot"></div>DesignDesk
+    </div>
+    <div class="home-nav-links">
+      <a href="index.html">Home</a>
+      <a href="client.html">Client Workspace</a>
+      <a href="designer.html">Designer Studio</a>
+    </div>
+    <div class="home-nav-actions">
+      <button class="btn btn-glass btn-sm" onclick="handleLogout()">Sign Out</button>
+    </div>
+  </nav>
+
+  <div id="page-Designer" class="page">
+    <div class="dash-layout">
+
+      <!-- Sidebar -->
+      <aside class="dash-sidebar">
+        <div class="sb-logo">
+          <div class="logo-dot"></div>DesignDesk
+        </div>
+        <div class="sb-section-label">My Studio</div>
+        <a href="designer.html" class="sb-link"><span class="sb-icon">⊞</span>Dashboard</a>
+        <a href="clients.html" class="sb-link"><span class="sb-icon">👥</span>My Clients</a>
+        <a href="projects.html" class="sb-link"><span class="sb-icon">📐</span>Projects</a>
+        <a href="messages.html" class="sb-link"><span class="sb-icon">💬</span>Messages<span class="sb-badge sb-badge-msg" style="display:none">0</span></a>
+        <div class="sb-section-label">Manage</div>
+        <a href="inventory.html" class="sb-link"><span class="sb-icon">📦</span>Inventory</a>
+        <a href="reports.html" class="sb-link active"><span class="sb-icon">📊</span>Reports</a>
+        <div class="sb-section-label">Account</div>
+        <a href="settings.html" class="sb-link"><span class="sb-icon">⚙</span>Settings</a>
+        <a href="index.html" class="sb-link"><span class="sb-icon">←</span>Home</a>
+        <a class="sb-link" onclick="handleLogout()" style="cursor:pointer"><span class="sb-icon">🚪</span>Logout</a>
+        
+        <div class="sb-user">
+          <div class="sb-user-row">
+            <div class="sb-avatar av-Designer" id="sb-avatar">P</div>
+            <div>
+              <div class="sb-user-name" id="sb-user-name">Loading...</div>
+              <div class="sb-user-role" id="sb-user-role">Designer</div>
+            </div>
+          </div>
+        </div>
+      </aside>
+
+      <!-- Main Content Area -->
+      <main class="dash-main" style="padding: 32px; background: #f3f4f6;">
+
+        <div class="dash-header" style="margin-bottom: 30px;">
+          <div>
+            <div class="dash-greeting" style="color: #4b5563;">Studio Business Intelligence and Audits 📊</div>
+            <div class="dash-title" id="reports-dash-title" style="font-size: 28px; font-weight: 700; color: #111;">Financials & Reports Workspace</div>
+          </div>
+        </div>
+
+        <div class="reports-container" style="width: 100%; display: flex; flex-direction: column; gap: 24px;">
+          
+          <!-- Summary Cards Row -->
+          <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 20px;">
+            <div class="d-card glass" style="padding: 24px; display: flex; align-items: center; gap: 20px; border-radius: var(--r-xl); background: white; border: 1px solid rgba(0,0,0,0.05); box-shadow: 0 4px 6px -1px rgba(0,0,0,0.05);">
+              <div style="font-size: 36px; background: rgba(0,97,138,0.1); width: 64px; height: 64px; border-radius: 16px; display: flex; align-items: center; justify-content: center; color: var(--accent);">📊</div>
+              <div>
+                <div style="font-size: 11px; color: #6b7280; font-weight: 600; text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 4px;">Projected Pipeline</div>
+                <div id="report-total-budget" style="font-size: 26px; font-weight: 700; color: #111;">₹0</div>
+              </div>
+            </div>
+            <div class="d-card glass" style="padding: 24px; display: flex; align-items: center; gap: 20px; border-radius: var(--r-xl); background: white; border: 1px solid rgba(0,0,0,0.05); box-shadow: 0 4px 6px -1px rgba(0,0,0,0.05);">
+              <div style="font-size: 36px; background: rgba(0,136,0,0.1); width: 64px; height: 64px; border-radius: 16px; display: flex; align-items: center; justify-content: center; color: #008800;">💰</div>
+              <div>
+                <div style="font-size: 11px; color: #6b7280; font-weight: 600; text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 4px;">Revenue Collected</div>
+                <div id="report-total-rev" style="font-size: 26px; font-weight: 700; color: #008800;">₹0</div>
+              </div>
+            </div>
+            <div class="d-card glass" style="padding: 24px; display: flex; align-items: center; gap: 20px; border-radius: var(--r-xl); background: white; border: 1px solid rgba(0,0,0,0.05); box-shadow: 0 4px 6px -1px rgba(0,0,0,0.05);">
+              <div style="font-size: 36px; background: rgba(228,121,17,0.1); width: 64px; height: 64px; border-radius: 16px; display: flex; align-items: center; justify-content: center; color: var(--accent-warm);">⏱️</div>
+              <div>
+                <div style="font-size: 11px; color: #6b7280; font-weight: 600; text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 4px;">Pending Balances</div>
+                <div id="report-pending-bal" style="font-size: 26px; font-weight: 700; color: var(--accent-warm);">₹0</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Columns Grid -->
+          <div class="reports-grid" style="display: grid; grid-template-columns: 1.2fr 1fr; gap: 24px;">
+            
+            <!-- Left Column: Report Actions & Record Payment -->
+            <div style="display: flex; flex-direction: column; gap: 24px;">
+              
+              <!-- Custom Report Generation -->
+              <div class="d-card glass" style="padding: 24px; border-radius: var(--r-xl); background: white; border: 1px solid rgba(0,0,0,0.05); box-shadow: 0 4px 6px -1px rgba(0,0,0,0.05);">
+                <div style="font-size: 16px; font-weight: 700; color: #111; margin-bottom: 12px; display: flex; align-items: center; gap: 8px;">
+                  <span>✨</span> Generate Professional Reports
+                </div>
+                <p style="font-size: 13px; color: #4b5563; margin-bottom: 16px;">Export custom-compiled database tables into professional PDF documents.</p>
+                <div style="display: flex; flex-direction: column; gap: 12px;">
+                  <div style="display: flex; gap: 12px; align-items: center;">
+                    <select id="report-type-select" style="flex:1; padding: 12px; background: #fff; border: 1px solid #d1d5db; border-radius: 8px; font-family: inherit; color: #111; font-weight: 500;" onchange="handleReportTypeChange(this.value)">
+                      <option value="projects">Projects Overview & Progress</option>
+                      <option value="clients">Client Directory & Spending</option>
+                      <option value="financials">Income & Payment Ledgers</option>
+                      <option value="expenses">Project Expenses Breakdown</option>
+                      <option value="inquiries">Pending Inquiries & Lead Pipeline</option>
+                      <option value="inventory">Materials & Inventory Levels</option>
+                      <option value="client_summary">Individual Client Portfolio Summary</option>
+                      <option value="monthly_summary">30-Day Monthly Performance</option>
+                      <option value="weekly_activity">7-Day Weekly Studio Activity</option>
+                    </select>
+                    <button class="btn btn-warm" style="padding: 12px 20px;" onclick="downloadReport('pdf')">📄 PDF</button>
+                  </div>
+                  
+                  <!-- Dynamic Dynamic secondary filter for clients (with live search) -->
+                  <div id="secondary-report-filter" style="display: none; background: rgba(0,97,138,0.04); border: 1px solid rgba(0,97,138,0.1); padding: 16px; border-radius: 12px; transition: all 0.3s ease;">
+                    <label style="font-size: 11px; color: #00618a; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 8px; display: block;">Target Client Portfolio</label>
+                    
+                    <!-- Search input field -->
+                    <div style="position: relative; margin-bottom: 10px;">
+                      <input type="text" id="report-client-search-input" placeholder="🔍 Search clients by name or email..." style="width: 100%; padding: 12px 12px 12px 36px; border: 1px solid #d1d5db; border-radius: 8px; font-family: inherit; font-size: 13px; color: #111; background: #fff; box-sizing: border-box; outline: none; transition: border-color 0.2s;" onfocus="this.style.borderColor='#00618a'" onblur="this.style.borderColor='#d1d5db'" oninput="searchReportClients(this.value)">
+                    </div>
+
+                    <!-- Client Select Dropdown (filtered or populated via search) -->
+                    <select id="report-client-select" style="width: 100%; padding: 12px; background: #fff; border: 1px solid #d1d5db; border-radius: 8px; font-family: inherit; color: #111; font-weight: 500;">
+                      <!-- Populated dynamically inside script.js -->
+                    </select>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Record Payment -->
+              <div class="d-card glass" style="padding: 24px; border-radius: var(--r-xl); background: white; border: 1px solid rgba(0,0,0,0.05); box-shadow: 0 4px 6px -1px rgba(0,0,0,0.05);">
+                <div style="font-size: 16px; font-weight: 700; color: #111; margin-bottom: 12px; display: flex; align-items: center; gap: 8px;">
+                  <span>💳</span> Record Client Payment
+                </div>
+                <p style="font-size: 13px; color: #4b5563; margin-bottom: 16px;">Manually log client payments to sync budgets and clear pending balances in real-time.</p>
+                <div style="display: flex; flex-direction: column; gap: 16px;">
+                  <div style="display: grid; grid-template-columns: 1.5fr 1fr; gap: 12px;">
+                    <div class="field" style="margin: 0;">
+                      <label style="font-size: 10px; color: #4b5563;">Select Project</label>
+                      <select id="report-payment-project-select" style="background: #fff; border: 1px solid #d1d5db; border-radius: 8px; padding: 12px; width: 100%; color: #111; font-family: inherit;">
+                        <!-- Injected dynamically -->
+                      </select>
+                    </div>
+                    <div class="field" style="margin: 0;">
+                      <label style="font-size: 10px; color: #4b5563;">Amount (₹)</label>
+                      <input type="text" id="report-payment-amount" placeholder="e.g. 50,000" style="background: #fff; border: 1px solid #d1d5db; border-radius: 8px; padding: 12px; width: 100%; color: #111; font-family: inherit; box-sizing: border-box;">
+                    </div>
+                  </div>
+                  <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 12px;">
+                    <div class="field" style="margin: 0;">
+                      <label style="font-size: 10px; color: #4b5563;">Payment Method</label>
+                      <select id="report-payment-method" style="background: #fff; border: 1px solid #d1d5db; border-radius: 8px; padding: 12px; width: 100%; color: #111; font-family: inherit;">
+                        <option value="UPI">UPI / Net Banking</option>
+                        <option value="Bank Transfer">Bank Transfer (NEFT/RTGS)</option>
+                        <option value="Cash">Cash / Cheque</option>
+                        <option value="Other">Other</option>
+                      </select>
+                    </div>
+                    <div class="field" style="margin: 0;">
+                      <label style="font-size: 10px; color: #4b5563;">Payment Notes (optional)</label>
+                      <input type="text" id="report-payment-notes" placeholder="e.g. Stage 3 structural" style="background: #fff; border: 1px solid #d1d5db; border-radius: 8px; padding: 12px; width: 100%; color: #111; font-family: inherit; box-sizing: border-box;">
+                    </div>
+                  </div>
+                  <button class="btn btn-primary" style="padding: 12px; font-weight: 600;" onclick="submitPayment()">Submit Transaction Ledger →</button>
+                </div>
+              </div>
+
+            </div>
+            
+            <!-- Right Column: Project Ledger & Payments Progress -->
+            <div style="display: flex; flex-direction: column; gap: 24px;">
+              <!-- Progress Ledger -->
+              <div class="d-card glass" style="padding: 24px; border-radius: var(--r-xl); background: white; border: 1px solid rgba(0,0,0,0.05); box-shadow: 0 4px 6px -1px rgba(0,0,0,0.05); display: flex; flex-direction: column; gap: 16px;">
+                <div style="font-size: 16px; font-weight: 700; color: #111; display: flex; align-items: center; gap: 8px;">
+                  <span>📈</span> Project Balances Tracker
+                </div>
+                <div id="report-projects-progress-list" style="display: flex; flex-direction: column; gap: 12px;">
+                  <!-- Dynamically populated -->
+                </div>
+                <div class="d-card-foot" id="report-balances-footer" style="padding-top: 12px; border-top: 1px solid rgba(0,0,0,0.05); display: none; justify-content: center; align-items: center;">
+                  <button class="btn btn-glass btn-sm" id="toggle-all-balances-btn" onclick="toggleAllBalancesView()" style="font-size: 12px; padding: 6px 16px; border-radius: 8px; width: 100%; font-weight: 600;">View All Balances</button>
+                </div>
+              </div>
+
+              <!-- Recent Transactions -->
+              <div class="d-card glass" style="padding: 24px; border-radius: var(--r-xl); background: white; border: 1px solid rgba(0,0,0,0.05); box-shadow: 0 4px 6px -1px rgba(0,0,0,0.05); display: flex; flex-direction: column; gap: 16px;">
+                <div style="font-size: 16px; font-weight: 700; color: #111; display: flex; align-items: center; gap: 8px;">
+                  <span>📋</span> Transaction History Log
+                </div>
+                <div id="report-recent-transactions" style="display: flex; flex-direction: column; gap: 10px;">
+                  <!-- Dynamically populated -->
+                </div>
+                <div class="d-card-foot" id="report-transactions-footer" style="padding-top: 12px; border-top: 1px solid rgba(0,0,0,0.05); display: none; justify-content: center; align-items: center;">
+                  <button class="btn btn-glass btn-sm" id="toggle-all-transactions-btn" onclick="toggleAllTransactionsView()" style="font-size: 12px; padding: 6px 16px; border-radius: 8px; width: 100%; font-weight: 600;">View All Transactions</button>
+                </div>
+              </div>
+            </div>
+
+          </div>
+
+        </div>
+
+      </main>
+    </div>
+  </div>
+
+  <div id="toast" style="
+    position:fixed;bottom:28px;left:50%;
+    transform:translateX(-50%) translateY(80px);
+    background:rgba(255,255,255,.6);
+    backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);
+    border:1px solid rgba(255,255,255,.8);
+    padding:13px 24px;border-radius:var(--r-pill);
+    font-size:14px;font-weight:500;color:var(--text);
+    box-shadow:0 8px 32px rgba(80,40,120,.2);
+    transition:transform .4s cubic-bezier(.4,0,.2,1);
+    z-index:9999;white-space:nowrap;
+  ">🎉 <span id="toast-msg">Done!</span></div>
+
+  <script src="script.js?v=1.4"></script>
+  
+  <script>
+    // Create reports dummy panel to ensure script.js fetchReports and classes don't break
+    const dummyPanel = document.createElement('div');
+    dummyPanel.id = 'reports-panel';
+    dummyPanel.className = 'open';
+    dummyPanel.style.display = 'none';
+    document.body.appendChild(dummyPanel);
+
+    document.addEventListener('DOMContentLoaded', () => {
+      // Fetch dynamic financial values on page load
+      setTimeout(fetchReports, 400);
+    });
+  </script>
+</body>
+
+</html>

@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>DesignDesk — Contracts & Timeline</title>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="mesh-bg"></div>
+  
+  <nav class="home-nav">
+    <div class="logo" onclick="window.location.href='index.html'" style="cursor: pointer;">
+      <div class="logo-dot"></div>DesignDesk
+    </div>
+    <div class="home-nav-links"></div>
+    <div class="home-nav-actions" id="navbar-actions"></div>
+  </nav>
+
+  <div class="page">
+    <div class="dash-layout">
+      <aside class="dash-sidebar"></aside>
+
+      <main class="dash-main">
+        <div class="dash-header">
+          <div>
+            <div class="dash-greeting">Official agreements & project schedule 📋</div>
+            <div class="dash-title">Contracts & Timeline</div>
+          </div>
+        </div>
+
+        <div class="content-grid" style="margin-top: 24px;">
+          <div class="d-card glass" style="padding: 24px;">
+            <h3 style="margin-bottom: 20px;">Project Schedule</h3>
+            <div style="display: flex; gap: 16px; margin-bottom: 24px; flex-wrap: wrap;">
+              <div class="d-card glass" style="flex: 1; min-width: 150px; padding: 16px; background: rgba(255,255,255,0.02);">
+                <div style="font-size: 13px; color: var(--text-2); margin-bottom: 4px;">Start Date</div>
+                <div style="font-size: 15px; font-weight: 600; color: var(--text);" id="contract-start-date">May 5, 2026</div>
+              </div>
+              <div class="d-card glass" style="flex: 1; min-width: 150px; padding: 16px; background: rgba(255,255,255,0.02);">
+                <div style="font-size: 13px; color: var(--text-2); margin-bottom: 4px;">Estimated Deadline</div>
+                <div style="font-size: 15px; font-weight: 600; color: var(--text);" id="contract-deadline">Aug 15, 2026</div>
+              </div>
+            </div>
+            
+            <h4 style="margin-bottom: 12px;">Timeline Progress</h4>
+            <div class="prog-bg" style="height: 12px; margin-bottom: 20px;">
+              <div class="prog-fill" style="width: 25%; background: var(--accent);"></div>
+            </div>
+
+            <!-- Hidden fields for PDF generator -->
+            <div style="display: none;">
+              <span id="contract-req-date">May 1, 2026</span>
+              <span id="contract-completion">TBD</span>
+              <span id="contract-duration">Standard (3-4 Months)</span>
+            </div>
+          </div>
+
+          <div class="d-card glass" style="padding: 24px;">
+            <h3 style="margin-bottom: 20px;">Legal Documents</h3>
+            <div style="display: flex; flex-direction: column; gap: 12px;">
+              <div class="action-card" style="display:flex; justify-content: space-between; align-items: center; padding: 16px; background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.05); border-radius: 12px;">
+                <div style="display:flex; align-items: center; gap: 12px;">
+                  <span style="font-size: 24px;">📄</span>
+                  <div>
+                    <div style="font-weight: 600;">Standard Design Agreement</div>
+                    <div style="font-size: 12px; color: var(--text-3);">Signed on May 1, 2026</div>
+                  </div>
+                </div>
+                <button class="btn btn-glass btn-sm" onclick="downloadContractPDF()">Download</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <div id="toast" style="position:fixed;bottom:28px;left:50%;transform:translateX(-50%) translateY(80px);background:rgba(255,255,255,.6);backdrop-filter:blur(20px);border:1px solid rgba(255,255,255,.8);padding:13px 24px;border-radius:var(--r-pill);font-size:14px;font-weight:500;color:var(--text);box-shadow:0 8px 32px rgba(80,40,120,.2);transition:transform .4s cubic-bezier(.4,0,.2,1);z-index:9999;white-space:nowrap;">🎉 <span id="toast-msg">Done!</span></div>
+
+  <script src="html2pdf.bundle.min.js"></script>
+  <script src="script.js?v=1.4"></script>
+</body>
+</html>

@@ -1,0 +1,281 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>DesignDesk — Moodboards</title>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+  <style>
+    select {
+      padding: 10px 16px;
+      border-radius: var(--r);
+      border: 1px solid rgba(0, 0, 0, 0.08);
+      background: rgba(255, 255, 255, 0.85);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      color: var(--text);
+      font-family: var(--font-body);
+      font-size: 13px;
+      font-weight: 500;
+      outline: none;
+      cursor: pointer;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.02);
+      transition: all 0.2s ease;
+    }
+    select:hover {
+      border-color: var(--accent);
+      background: white;
+    }
+    /* Simple dynamic spinner */
+    .spinner {
+      width: 32px;
+      height: 32px;
+      border: 3px solid rgba(0, 0, 0, 0.1);
+      border-top-color: var(--accent);
+      border-radius: 50%;
+      animation: spin 0.8s linear infinite;
+    }
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+  </style>
+</head>
+<body>
+  <div class="mesh-bg"></div>
+  
+  <nav class="home-nav">
+    <div class="logo" onclick="window.location.href='index.html'" style="cursor: pointer;">
+      <div class="logo-dot"></div>DesignDesk
+    </div>
+    <div class="home-nav-links">
+      <!-- Dynamic -->
+    </div>
+    <div class="home-nav-actions" id="navbar-actions">
+      <!-- Dynamic -->
+    </div>
+  </nav>
+
+  <div class="page">
+    <div class="dash-layout">
+      <aside class="dash-sidebar">
+        <!-- Dynamic -->
+      </aside>
+
+      <main class="dash-main">
+        <div class="dash-header" style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 16px;">
+          <div>
+            <div class="dash-greeting">Visual concepts & material palettes 📸</div>
+            <div class="dash-title">Project Moodboards</div>
+          </div>
+          <div style="display: flex; gap: 12px; align-items: center;">
+            <div id="project-selector-container" style="display: none;">
+              <select id="moodboard-project-select" aria-label="Select Project">
+                <!-- Dynamic options -->
+              </select>
+            </div>
+            <label class="btn btn-primary" style="cursor: pointer; padding: 12px 24px; display: inline-flex; align-items: center; gap: 8px; font-weight: 600; margin-bottom: 0;">
+              <span>+ Upload Inspiration</span>
+              <input type="file" id="client-moodboard-upload" style="display: none;" onchange="uploadClientMoodboard(event)">
+            </label>
+          </div>
+        </div>
+
+        <div id="moodboards-container" class="content-grid" style="grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 24px; margin-top: 24px;">
+           <!-- Dynamic -->
+           <div class="d-card glass" style="grid-column: 1/-1; text-align: center; padding: 60px;">
+             <div style="font-size: 48px; margin-bottom: 16px;">🖼️</div>
+             <h3>No Moodboards Yet</h3>
+             <p style="color: var(--text-2);">Your designer is preparing the visual concepts for your project.</p>
+           </div>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <script src="script.js?v=1.6"></script>
+  <script>
+    async function initMoodboards() {
+      // Wait for projects to load from script.js global init
+      if (typeof globalProjects === 'undefined' || !globalProjects) {
+        setTimeout(initMoodboards, 500);
+        return;
+      }
+
+      const container = document.getElementById('moodboards-container');
+      if (!container) return;
+
+      if (globalProjects.length === 0) {
+        container.innerHTML = `
+          <div class="d-card glass" style="grid-column: 1/-1; text-align: center; padding: 60px;">
+            <div style="font-size: 48px; margin-bottom: 16px;">🖼️</div>
+            <h3>No Projects Found</h3>
+            <p style="color: var(--text-2);">Start a new room redesign to see moodboards here.</p>
+          </div>
+        `;
+        return;
+      }
+
+      // Populate project selector
+      const projSelect = document.getElementById('moodboard-project-select');
+      const selectContainer = document.getElementById('project-selector-container');
+      if (projSelect && selectContainer) {
+        if (projSelect.options.length <= 0) {
+          let selectHtml = '';
+          if (globalProjects.length > 1) {
+            selectHtml += '<option value="all">All Projects</option>';
+          }
+          globalProjects.forEach(p => {
+            selectHtml += `<option value="${p.id}">${p.name}</option>`;
+          });
+          projSelect.innerHTML = selectHtml;
+          
+          if (globalProjects.length > 1) {
+            selectContainer.style.display = 'block';
+          }
+          
+          projSelect.onchange = () => {
+            renderMoodboardGrid(projSelect.value);
+          };
+        }
+      }
+
+      const defaultFilter = projSelect && projSelect.value ? projSelect.value : 'all';
+      await renderMoodboardGrid(defaultFilter);
+    }
+
+    async function renderMoodboardGrid(filterId) {
+      const container = document.getElementById('moodboards-container');
+      if (!container) return;
+
+      container.innerHTML = `
+        <div style="grid-column: 1/-1; text-align: center; padding: 60px; color: var(--text-2);">
+          <div class="spinner" style="margin: 0 auto 16px;"></div>
+          <p style="font-weight: 500;">Loading inspiration boards...</p>
+        </div>
+      `;
+
+      const projectsToFetch = filterId === 'all' 
+        ? globalProjects 
+        : globalProjects.filter(p => p.id === filterId);
+
+      let allMoodboardsHtml = '';
+      let foundAny = false;
+
+      for (const p of projectsToFetch) {
+        try {
+          const res = await fetch(`http://localhost:3000/api/projects/${p.id}/files`);
+          if (res.ok) {
+            const data = await res.json();
+            const files = data.files || [];
+            
+            if (files.length > 0) {
+              foundAny = true;
+              files.forEach(f => {
+                const url = `http://localhost:3000/${f.filepath}`;
+                const ext = f.filename.split('.').pop().toLowerCase();
+                
+                let contentHtml = '';
+                if (['jpg', 'jpeg', 'png', 'gif', 'webp'].includes(ext)) {
+                  contentHtml = `<div style="height: 240px; background: url('${url}') center/cover no-repeat; cursor: zoom-in;" onclick="window.open('${url}', '_blank')"></div>`;
+                } else if (ext === 'pdf') {
+                  contentHtml = `<div style="height: 240px; background: rgba(0,0,0,0.02); display: flex; flex-direction: column; align-items: center; justify-content: center; color: var(--text); cursor: pointer;" onclick="window.open('${url}', '_blank')">
+                    <div style="font-size: 56px; margin-bottom: 12px; color: #ff5252;">📄</div>
+                    <div style="font-size: 13px; text-align: center; word-break: break-all; padding: 0 16px; font-weight: 600; opacity: 0.85;">${f.filename}</div>
+                  </div>`;
+                } else {
+                  contentHtml = `<div style="height: 240px; background: rgba(0,0,0,0.02); display: flex; flex-direction: column; align-items: center; justify-content: center; color: var(--text); cursor: pointer;" onclick="window.open('${url}', '_blank')">
+                    <div style="font-size: 56px; margin-bottom: 12px; color: var(--accent);">📁</div>
+                    <div style="font-size: 13px; text-align: center; word-break: break-all; padding: 0 16px; font-weight: 600; opacity: 0.85;">${f.filename}</div>
+                  </div>`;
+                }
+
+                allMoodboardsHtml += `
+                  <div class="d-card glass" style="padding: 0; overflow: hidden; border-radius: var(--r-lg); transition: all 0.3s ease; box-shadow: 0 10px 30px rgba(0,0,0,0.03); border: 1px solid rgba(255,255,255,0.4);" onmouseover="this.style.transform='translateY(-4px)';this.style.boxShadow='0 15px 35px rgba(0,0,0,0.06)';" onmouseout="this.style.transform='translateY(0)';this.style.boxShadow='0 10px 30px rgba(0,0,0,0.03)';">
+                    ${contentHtml}
+                    <div style="padding: 18px; background: rgba(255,255,255,0.4); backdrop-filter: blur(10px);">
+                      <div style="font-weight: 600; font-size: 14px; color: var(--text); margin-bottom: 4px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;" title="${f.filename}">${f.filename}</div>
+                      <div style="font-size: 11px; color: var(--text-2); overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">${p.name}</div>
+                    </div>
+                  </div>
+                `;
+              });
+            }
+          }
+        } catch (e) {
+          console.error(`Error fetching moodboards for project ${p.id}:`, e);
+        }
+      }
+
+      if (foundAny) {
+        container.innerHTML = allMoodboardsHtml;
+      } else {
+        container.innerHTML = `
+          <div class="d-card glass" style="grid-column: 1/-1; text-align: center; padding: 60px;">
+            <div style="font-size: 48px; margin-bottom: 16px;">✨</div>
+            <h3>Preparing Your Vision</h3>
+            <p style="color: var(--text-2);">Your designer is currently creating moodboards for your project. Check back soon!</p>
+          </div>
+        `;
+      }
+    }
+
+    async function uploadClientMoodboard(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+
+      const userStr = localStorage.getItem('user');
+      if (!userStr) {
+        if (typeof showGuestGateModal === 'function') {
+          showGuestGateModal('upload project files and layouts');
+        } else {
+          alert('Please log in to upload files.');
+        }
+        return;
+      }
+      const user = JSON.parse(userStr);
+
+      const select = document.getElementById('moodboard-project-select');
+      let projectId = select ? select.value : null;
+      if (!projectId || projectId === 'all') {
+        projectId = globalProjects[0] ? globalProjects[0].id : null;
+      }
+
+      if (!projectId) {
+        if (typeof showToast === 'function') {
+          showToast('No active project found to upload files.');
+        } else {
+          alert('No active project found to upload files.');
+        }
+        return;
+      }
+
+      const formData = new FormData();
+      formData.append('file', file);
+      formData.append('uploader_id', user.id);
+
+      try {
+        if (typeof showToast === 'function') showToast('Uploading inspiration...');
+        const res = await fetch(`http://localhost:3000/api/projects/${projectId}/files`, {
+          method: 'POST',
+          body: formData
+        });
+        if (res.ok) {
+          if (typeof showToast === 'function') showToast('🎉 Inspiration uploaded successfully!');
+          const currentFilter = select ? select.value : 'all';
+          await renderMoodboardGrid(currentFilter);
+        } else {
+          if (typeof showToast === 'function') showToast('Failed to upload file.');
+        }
+      } catch (e) {
+        console.error(e);
+        if (typeof showToast === 'function') showToast('Upload error.');
+      }
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+      setTimeout(initMoodboards, 500);
+    });
+  </script>
+</body>
+</html>
